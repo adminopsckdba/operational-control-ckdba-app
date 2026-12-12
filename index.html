@@ -104,8 +104,8 @@
 
     .criteria-table td {
       border: 1px solid #1e293b;
-      padding: 0.42rem 0.6rem;
-      font-size: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.76rem;
       vertical-align: top;
       color: #cbd5e1;
     }
@@ -114,7 +114,7 @@
       width: 100%;
       height: 170px;
       background-color: #ffffff;
-      border: 2px solid #cbd5e1;
+      border: 2px solid #94a3b8;
       border-radius: 0.75rem;
       touch-action: none;
       cursor: crosshair;
@@ -148,20 +148,15 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span id="loginSyncStatus" class="text-[11px] text-slate-400 font-medium hidden sm:inline">
-          Menghubungkan data...
-        </span>
-        <button
-          type="button"
-          id="loginNetBadge"
-          onclick="toggleSimNetwork()"
-          title="Klik untuk simulasi Online / Offline"
-          class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
-        >
-          ONLINE
-        </button>
-      </div>
+      <button
+        type="button"
+        id="loginNetBadge"
+        onclick="toggleSimNetwork()"
+        title="Klik untuk simulasi Online / Offline"
+        class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
+      >
+        ONLINE
+      </button>
     </div>
 
     <div class="max-w-xl w-full mx-auto my-8">
@@ -176,7 +171,7 @@
           Sandi Fatigue Call &amp; <span class="text-amber-400">Inspeksi</span>
         </h1>
         <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-          Masukkan <b class="text-slate-200">SN / ID Kerja</b> Anda tanpa password. Data karyawan &amp; roster disinkronkan langsung dari Spreadsheet. Peran <b class="text-rose-300">OPERATOR</b> dibatasi dari pengisian.
+          Masukkan <b class="text-slate-200">SN / ID Kerja</b> Anda tanpa password. Sesi berlaku otomatis di seluruh tab &amp; modul. Peran <b class="text-rose-300">OPERATOR</b> tidak diperkenankan mengisi Sandi Fatigue Call maupun Inspeksi.
         </p>
 
         <form onsubmit="handleSnLogin(event)" class="mt-6 space-y-4">
@@ -283,14 +278,14 @@
 
     <main class="max-w-5xl mx-auto mt-4 px-4 flex-grow w-full space-y-4">
 
-      <!-- Banner Antrean Offline -->
+      <!-- Banner Antrean Offline (Sandi Fatigue & Inspeksi FCI/DCI/URCI) -->
       <div
         id="offlineQueueBox"
         class="hidden bg-amber-500/10 border-l-4 border-amber-500 text-amber-200 p-3 rounded-xl shadow flex justify-between items-center gap-3 text-xs sm:text-sm"
       >
         <div>
-          <p class="font-bold">Ada <span id="queueCount" class="text-amber-400">0</span> data tersimpan secara Offline</p>
-          <p class="text-[11px] text-slate-300">Klik Kirim Sekarang atau ubah ke ONLINE untuk sinkronisasi otomatis.</p>
+          <p class="font-bold">Ada <span id="queueCount" class="text-amber-400">0</span> data (Sandi Fatigue / Inspeksi) tersimpan secara Offline</p>
+          <p id="queueDetailLabel" class="text-[11px] text-slate-300">Otomatis terkirim saat kembali ONLINE atau klik Kirim Sekarang.</p>
         </div>
         <button
           type="button"
@@ -355,14 +350,13 @@
           </select>
         </div>
 
-        <!-- Peringatan jika SN adalah OPERATOR -->
         <div
           id="operatorRestrictedBanner"
           class="hidden bg-rose-950/60 border border-rose-700/70 text-rose-200 p-4 rounded-2xl shadow-xl space-y-2"
         >
           <p class="text-sm font-black text-rose-300">🚫 Akses Pengisian Dibatasi untuk Peran OPERATOR</p>
           <p class="text-xs text-rose-100/90 leading-relaxed">
-            Peran <b>OPERATOR</b> tidak diperbolehkan mengisi Sandi Fatigue Call maupun Inspeksi. Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN Pengawas / Lead of Mine / Section Head.
+            Peran <b>OPERATOR</b> telah dihilangkan dari pengisian Sandi Fatigue Call maupun Inspeksi. Pengisian dilakukan oleh <b>Lead of Mine (LEAD)</b> atau <b>Section Head (SH)</b>. Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN Lead of Mine atau Section Head.
           </p>
         </div>
 
@@ -417,7 +411,7 @@
                 type="text"
                 id="namaPengawas"
                 readonly
-                placeholder="Otomatis terisi dari Master Karyawan"
+                placeholder="Otomatis terisi"
                 class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
               />
             </div>
@@ -457,7 +451,7 @@
                 type="text"
                 id="namaOperator"
                 readonly
-                placeholder="Otomatis terisi dari Master Karyawan"
+                placeholder="Otomatis terisi"
                 class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
               />
             </div>
@@ -562,7 +556,7 @@
               <input
                 type="date"
                 id="dashFatigueDate"
-                onchange="onFatigueDashFilterChange()"
+                onchange="onFatigueFilterChange()"
                 class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
               />
               <select
@@ -625,7 +619,7 @@
           </div>
         </div>
 
-        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster LEAD + Hasil Inspeksi) -->
+        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster Lead + Hasil Inspeksi) -->
         <div id="subDashInspeksi" class="hidden space-y-4">
           <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
@@ -717,7 +711,7 @@
               <div>
                 <h3 class="text-sm font-black text-white">📋 Hasil Inspeksi (FCI / DCI / URCI)</h3>
                 <p class="text-[11px] text-slate-400">
-                  Klik baris hasil inspeksi untuk melihat rincian skor tiap parameter, front/excavator/jalan/STA, foto, tanda tangan, atau proses approval SH
+                  Klik baris hasil inspeksi untuk melihat rincian skor tiap parameter, Front/Excavator/Disposal/Jalan, foto, tanda tangan, atau proses approval SH
                 </p>
               </div>
               <span id="inspResultsCountPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 border border-slate-700">
@@ -733,11 +727,11 @@
                   <tr>
                     <th class="p-2.5 border-b border-slate-700">NO</th>
                     <th class="p-2.5 border-b border-slate-700">KATEGORI</th>
-                    <th class="p-2.5 border-b border-slate-700">FRONT / LOKASI / JALAN / STA</th>
+                    <th class="p-2.5 border-b border-slate-700">FRONT / LOKASI / JALAN</th>
                     <th class="p-2.5 border-b border-slate-700">PELAPOR</th>
-                    <th class="p-2.5 border-b border-slate-700">SH (APPROVE)</th>
                     <th class="p-2.5 border-b border-slate-700 text-center">NILAI</th>
                     <th class="p-2.5 border-b border-slate-700">CATATAN</th>
+                    <th class="p-2.5 border-b border-slate-700">SH (APPROVE)</th>
                     <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
                   </tr>
                 </thead>
@@ -836,7 +830,7 @@
             <input
               type="date"
               id="shPortalDate"
-              onchange="onShPortalFilterChange()"
+              onchange="renderShPortal()"
               class="bg-slate-900 border border-slate-700 text-white text-xs font-bold p-2 rounded-xl focus:outline-none focus:border-emerald-400"
             />
             <select
@@ -850,12 +844,11 @@
           </div>
         </div>
 
-        <!-- Bagian 1: Laporan Input Sandi Fatigue -->
         <div class="bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
             <div>
               <h3 class="text-sm font-black text-white">1. Laporan Input Sandi Fatigue</h3>
-              <p class="text-[11px] text-slate-400">Rekap kepatuhan input Sandi Fatigue per tanggal &amp; shift dari Spreadsheet</p>
+              <p class="text-[11px] text-slate-400">Rekap kepatuhan input Sandi Fatigue per tanggal &amp; shift</p>
             </div>
             <button
               type="button"
@@ -901,7 +894,6 @@
           </div>
         </div>
 
-        <!-- Bagian 2: Approval & Hasil Inspeksi -->
         <div class="bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
             <div>
@@ -930,45 +922,74 @@
   </div>
 
   <!-- =====================================================================
-       MODAL KAMERA LANGSUNG (FALLBACK WEBRTC JIKA DESKTOP / NON-MOBILE)
+       MODAL KAMERA LANGSUNG (UNTUK LAPTOP/DESKTOP & FALLBACK KAMERA)
        ===================================================================== -->
   <div
-    id="liveCameraModal"
+    id="cameraCaptureModal"
     class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
-        <h3 id="liveCameraTitle" class="text-sm font-black text-amber-400 uppercase tracking-wider">
-          📷 Kamera Bukti Inspeksi
-        </h3>
+        <h3 id="cameraModalTitle" class="text-sm font-black text-amber-400 uppercase">Ambil Foto Bukti</h3>
         <button
           type="button"
-          id="closeCameraModalBtn"
-          class="bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
+          onclick="closeCameraModal()"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
         >
           ✕ Tutup
         </button>
       </div>
-
-      <div class="relative bg-black rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
-        <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <div class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+        <video id="cameraVideoPreview" autoplay playsinline class="w-full h-full object-cover"></video>
       </div>
-
       <div class="grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          id="switchCameraFacingBtn"
-          class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs cursor-pointer transition"
+          onclick="switchCameraFacing()"
+          class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer"
         >
           🔄 Ganti Kamera
         </button>
         <button
           type="button"
-          id="captureLivePhotoBtn"
-          class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider shadow cursor-pointer transition"
+          onclick="snapCameraFrame()"
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase cursor-pointer"
         >
           📸 Ambil Foto
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL LOADING & STATUS PENGIRIMAN (SPINNER + PROGRESS + STATUS SUKSES)
+       ===================================================================== -->
+  <div
+    id="globalLoadingModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div id="loadingSpinnerBox" class="flex justify-center">
+        <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-amber-400 animate-spin"></div>
+      </div>
+      <div id="loadingSuccessIcon" class="hidden flex justify-center">
+        <div class="w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 flex items-center justify-center text-2xl font-black">
+          ✓
+        </div>
+      </div>
+      <div id="loadingOfflineIcon" class="hidden flex justify-center">
+        <div class="w-12 h-12 rounded-full bg-amber-500/20 border-2 border-amber-400 text-amber-300 flex items-center justify-center text-2xl font-black">
+          📦
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="loadingModalTitle" class="text-base font-black text-white">Mengirim Laporan...</h3>
+        <p id="loadingModalSub" class="text-xs text-slate-300 leading-relaxed">
+          Sedang mengunggah foto bukti, tanda tangan, dan data ke server. Mohon tunggu sebentar...
+        </p>
+      </div>
+      <div id="loadingProgressBarWrap" class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+        <div id="loadingProgressBar" class="bg-amber-400 h-full w-1/3 transition-all duration-500"></div>
       </div>
     </div>
   </div>
@@ -983,11 +1004,11 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & DATA DEFAULT (FALLBACK SAAT SERVER BELUM TERJANGKAU)
+    // KONFIGURASI & NORMALISASI DATA
     // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBOpajdZ7MhwxZoJ5e184xHAFGJggeH8hual9nG_aO2jQXU5w0dOP9fMj2HqET55nf/exec";
     const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
-    const STORAGE_PREFIX = "ckdba_live_2026_";
+    const STORAGE_PREFIX = "ckdba_live_v16_";
 
     const getLocalDateStr = () => {
       const d = new Date();
@@ -995,14 +1016,22 @@
     };
     const TODAY_STR = getLocalDateStr();
 
+    function normalizeSn(v) {
+      return String(v || "").trim().toUpperCase();
+    }
+
     function normalizeDateYMD(val) {
       if (!val) return "";
       const s = String(val).trim();
-      const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-      if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
-      const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
-      return "";
+      const isoMatch = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
+      const dmyMatch = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
+      }
+      return s.slice(0, 10);
     }
 
     function normalizeShiftCode(raw) {
@@ -1012,24 +1041,31 @@
       return s;
     }
 
-    const DEFAULT_EXCAVATOR_OPTIONS = [
-      "CE5207",
-      "CE5241",
-      "CE5249",
-      "CE4274",
-      "SECTION SIMPANG MACAN - FRONT"
-    ];
-
-    const DEFAULT_ROAD_OPTIONS = [
-      "SECTION SIMPANG MACAN - DISPOSAL ULIN",
-      "Hauling Road KM 0-2 (Pit to CPP)",
-      "Hauling Road KM 2-5 (Tanjakan Utama)"
-    ];
-
-    const DEFAULT_AREA_OPTIONS = [
-      "DISPOSAL ULIN",
-      "SECTION SIMPANG MACAN - DISPOSAL ULIN"
-    ];
+    const FALLBACK_MASTER = {
+      excavator: [
+        "SECTION SIMPANG MACAN - FRONT",
+        "CE5207",
+        "CE5241",
+        "CE5249",
+        "CE4274"
+      ],
+      area: [
+        "DISPOSAL ULIN",
+        "SECTION SIMPANG MACAN - DISPOSAL ULIN"
+      ],
+      jalan: [
+        "Hauling Road KM 0-2 (Pit to CPP)",
+        "Hauling Road KM 2-5 (Tanjakan Utama)",
+        "Akses Pit Utara - Simpang Lampu",
+        "Akses Disposal Barat - Dumping Point",
+        "Jalan Tambang Sektor Timur"
+      ],
+      sh: [
+        { id: "18371", nama: "Markus Paranduk" },
+        { id: "41220", nama: "Steven Johnson Hattam" },
+        { id: "17325", nama: "Muhammad Ambri" }
+      ]
+    };
 
     const LOADER_A = "CAT 390, EX 1200";
     const LOADER_B = "EX2500, CAT 6015, CAT 6030";
@@ -1086,13 +1122,12 @@
         ]
       },
       disposal: {
-        title: "Form DCI (Disposal Condition Index)",
+        title: "Disposal (DCI)",
         categoryName: "Disposal Condition Index",
         isDci: true,
         items: [
           [
             "Tinggi Bench",
-            "Tinggi Bench DCI*",
             [
               "Deviasi tinggi bench aktual dengan tinggi bench desain (0 M' ≤ deviasi ≤ 1 M')",
               "Deviasi tinggi bench aktual dengan tinggi bench desain (1 M' < deviasi ≤ 2 M')",
@@ -1103,7 +1138,6 @@
           ],
           [
             "Drainage",
-            "Drainase DCI*",
             [
               "Tidak ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
               "Tidak ada potensi genangan, akses dumping point selevel dengan elevasi permukaan disposal",
@@ -1114,7 +1148,6 @@
           ],
           [
             "Lebar Jalan Disposal",
-            "Lebar Jalan DCI*",
             [
               "Lebar akses ≥ lebar jalan standar unit yang lewat (HD465, OHT 773, OHT 775 21 M', HD785, OHT 777 = 24 M'), elevasi akses 0,5 M' lebih tinggi dari elevasi disposal",
               "Penyempitan lebar akses dari lebar jalan standar 0 - 3 M'",
@@ -1125,7 +1158,6 @@
           ],
           [
             "Permukaan Area Dumping (Surface)",
-            "Permukaan Area DCI*",
             [
               "Corrugation / Undulation 0 Cm - 7,5 Cm, tidak ada potensi genangan air",
               "Corrugation / Undulation 7,5 Cm - 15 Cm, tidak ada potensi genangan air",
@@ -1136,7 +1168,6 @@
           ],
           [
             "Jumlah Fleet Dumping",
-            "Jumlah Fleet DCI*",
             [
               "Max. 4 fleet dalam satu dumping point dan tidak crowded di area disposal",
               "Ada 5 fleet dalam satu dumping point meski tidak crowded di area disposal",
@@ -1147,18 +1178,16 @@
           ],
           [
             "Safety Berm",
-            "Safety Berm DCI*",
             [
-              "Dimensi safety berm sesuai standar:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi >25 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi < 25 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²",
-              "Dimensi safety berm, deviasi ≤ 50 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi ≥ 50 cm dari standar disamping:\nOTH 777/HD785 Tebal Bawah = 2 m², Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²"
+              "Dimensi safety berm sesuai standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m, Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2 m', Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi > 25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m, Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2 m', Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi < 25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m, Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2 m', Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi ≤ 50 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m, Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2 m', Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi ≥ 50 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m, Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2 m', Tinggi = 0,7 m'"
             ]
           ],
           [
             "Penerangan",
-            "Penerangan DCI*",
             [
               "Cahaya terang, pencahayaan ≥ 20 lux menggunakan Tower Lamp/Mega Tower/Mega Lamp",
               "Cahaya kurang terang, 15 lux ≤ pencahayaan < 20 lux",
@@ -1170,88 +1199,88 @@
         ]
       },
       urci: {
-        title: "Form URCI (Road Index)",
+        title: "Road Index (URCI)",
         categoryName: "Road Condition Index (URCI)",
         isUrci: true,
         items: [
           [
             "Kondisi Permukaan Jalan",
             [
-              "Pothole, undulasi, corrugation besar, material lepas",
-              "60% smooth corrugation atau rough surface",
-              "70% smooth corrugation atau rough surface",
+              "No Distress/no defect",
               "80% smooth corrugation atau rough surface",
-              "No Distress/no defect"
+              "70% smooth corrugation atau rough surface",
+              "60% smooth corrugation atau rough surface",
+              "Pothole, undulasi, corrugation besar, material lepas"
             ]
           ],
           [
             "Super elevasi",
             [
-              "Tidak terbentuk kemiringan atau arah kemiringan keluar sumbu tikungan",
-              "60% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
-              "70% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "Terbentuk super elevasi dgn arah kemiringan kedalam sumbu tikungan",
               "80% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
-              "Terbentuk super elevasi dgn arah kemiringan kedalam sumbu tikungan"
+              "70% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "60% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "Tidak terbentuk kemiringan atau arah kemiringan keluar sumbu tikungan"
             ]
           ],
           [
             "Bundwall / Safety Berm",
             [
-              "Tidak terbentuk",
-              "60% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
-              "70% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "Terbentuk / standar (≥ 3/4 diameter ban terbesar)",
               "80% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
-              "Terbentuk / standar (≥ 3/4 diameter ban terbesar)"
+              "70% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "60% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "Tidak terbentuk"
             ]
           ],
           [
             "Rambu",
             [
-              "Tidak Ada",
-              "60% sepanjang jalan Tidak Lengkap",
-              "70% sepanjang jalan Tidak Lengkap",
+              "Lengkap Tersedia",
               "80% sepanjang jalan Tidak Lengkap",
-              "Lengkap Tersedia"
+              "70% sepanjang jalan Tidak Lengkap",
+              "60% sepanjang jalan Tidak Lengkap",
+              "Tidak Ada"
             ]
           ],
           [
             "Crossfall",
             [
-              "Tidak ada kemiringan atau arah kemiringan tidak sesuai desain",
-              "60% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
-              "70% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "Terbentuk kemiringan dgn arah kemiringan sesuai desain",
               "80% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
-              "Terbentuk kemiringan dgn arah kemiringan sesuai desain"
+              "70% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "60% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "Tidak ada kemiringan atau arah kemiringan tidak sesuai desain"
             ]
           ],
           [
             "Sodetan Parit",
             [
-              "Sodetan tertutup sebagian besar sepanjang parit, jarak antar sodetan >40 m",
-              "60% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
-              "70% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "Sodetan terbuka sepanjang parit, jarak antar sodetan = 25 m",
               "80% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
-              "Sodetan terbuka sepanjang parit, jarak antar sodetan = 25 m"
+              "70% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "60% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "Sodetan tertutup sebagian besar sepanjang parit, jarak antar sodetan >40 m"
             ]
           ],
           [
             "Persimpangan",
             [
-              "Sepanjang 1000m terdapat >=5 persimpangan, Sudut persimpangan < 60°, terdapat blind spot (tinggi tanggul >1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat 4 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat 3 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat maks <= 1 persimpangan, Sudut persimpangan 70° - 90°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
               "Sepanjang 1000m terdapat 2 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat maks <= 1 persimpangan, Sudut persimpangan 70° - 90°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)"
+              "Sepanjang 1000m terdapat 3 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat 4 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat >=5 persimpangan, Sudut persimpangan < 60°, terdapat blind spot (tinggi tanggul >1m sepanjang 10-25m)"
             ]
           ],
           [
             "Grade Jalan",
             [
-              "Grade > 8 %",
-              "60% panjang jalan Grade 7% - 8 %",
-              "70% panjang jalan Grade 7% - 8 %",
+              "Grade <= 7%",
               "80% panjang jalan Grade 7% - 8 %",
-              "Grade <= 7%"
+              "70% panjang jalan Grade 7% - 8 %",
+              "60% panjang jalan Grade 7% - 8 %",
+              "Grade > 8 %"
             ]
           ]
         ]
@@ -1259,7 +1288,7 @@
     };
 
     // =========================================================================
-    // STATE & STORAGE (REAL DATA DARI GOOGLE APPS SCRIPT)
+    // STATE & LOCAL STORAGE + INDEXEDDB OFFLINE QUEUE
     // =========================================================================
     function readState(key, fallback) {
       try {
@@ -1278,20 +1307,14 @@
 
     let activeUser = readState("active_user", null);
     let simOnline = readState("sim_online", true);
-
     let masterKaryawan = readState("master_karyawan", []);
-    let usersDirectory = readState("users_directory", []);
+    let activeUsers = readState("active_users", []);
+    let inspMasterData = readState("insp_master_data", FALLBACK_MASTER);
     let fatigueRoster = readState("fatigue_roster", []);
     let inspectionList = readState("inspection_list", []);
     let inspRosterList = readState("insp_roster_list", []);
-    let inspMasterData = readState("insp_master_data", {
-      area: DEFAULT_AREA_OPTIONS,
-      excavator: DEFAULT_EXCAVATOR_OPTIONS,
-      jalan: DEFAULT_ROAD_OPTIONS,
-      sh: []
-    });
-    let loadedFatigueMonth = readState("loaded_fatigue_month", "");
     let offlineQueueList = readState("offline_queue_list", []);
+    let loadedFatigueMonth = readState("loaded_fatigue_month", "");
 
     let currentTab = "input";
     let leadReportFilter = "ALL";
@@ -1302,12 +1325,12 @@
     let fatigueAudioChunks = [];
     let isRecordingAudio = false;
     let idbHandle = null;
-    let isSyncingNow = false;
+    let isSyncingData = false;
+    let isSyncingOffline = false;
 
-    // State Kamera WebRTC Modal
     let activeCameraStream = null;
-    let activeCameraFacing = "environment";
-    let activeCameraCallback = null;
+    let cameraFacingMode = "environment";
+    let onCameraPhotoCaptured = null;
 
     function escapeHtml(val) {
       return String(val ?? "").replace(/[&<>"]/g, ch => ({
@@ -1325,6 +1348,33 @@
       el.classList.remove("hidden");
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    // =========================================================================
+    // MODAL LOADING & STATUS PENGIRIMAN
+    // =========================================================================
+    function showLoadingStatus(title, sub, progressPct = 35, state = "loading") {
+      const modal = document.getElementById("globalLoadingModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      document.getElementById("loadingModalTitle").textContent = title;
+      document.getElementById("loadingModalSub").textContent = sub;
+      document.getElementById("loadingProgressBar").style.width = `${progressPct}%`;
+
+      document.getElementById("loadingSpinnerBox").classList.toggle("hidden", state !== "loading");
+      document.getElementById("loadingSuccessIcon").classList.toggle("hidden", state !== "success");
+      document.getElementById("loadingOfflineIcon").classList.toggle("hidden", state !== "offline");
+      document.getElementById("loadingProgressBarWrap").classList.toggle("hidden", state !== "loading");
+    }
+
+    function hideLoadingStatus(delayMs = 0) {
+      const modal = document.getElementById("globalLoadingModal");
+      if (!modal) return;
+      if (delayMs > 0) {
+        setTimeout(() => modal.classList.add("hidden"), delayMs);
+      } else {
+        modal.classList.add("hidden");
+      }
     }
 
     function isAppOnline() {
@@ -1348,401 +1398,340 @@
       writeState("sim_online", simOnline);
       syncNetworkBadges();
       if (isAppOnline()) {
-        showToast("Mode ONLINE aktif — menyinkronkan data dari server...");
-        syncOfflineQueue().then(() => fetchAllLiveData(getActiveMonthFilter(), true));
+        showToast("Mode ONLINE aktif — menyinkronkan antrean & server...");
+        syncOfflineQueue().then(() => fetchAllFromServer(getActiveMonth(), true));
       } else {
-        showToast("Mode OFFLINE aktif — data disimpan ke antrean lokal");
+        showToast("Mode OFFLINE aktif — laporan Sandi Fatigue & Inspeksi disimpan di HP");
       }
     }
 
+    // =========================================================================
+    // INDEXEDDB UNTUK PENYIMPANAN OFFLINE FOTO, TTD & AUDIO BERUKURAN BESAR
+    // =========================================================================
     function initIndexedDb() {
-      if (!("indexedDB" in window)) return;
-      try {
-        const req = indexedDB.open("CkdbaLiveSync2026DB", 1);
-        req.onupgradeneeded = e => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("queue")) {
-            db.createObjectStore("queue", { keyPath: "qid", autoIncrement: true });
-          }
-        };
-        req.onsuccess = e => { idbHandle = e.target.result; };
-      } catch (_) {}
+      return new Promise(resolve => {
+        if (!("indexedDB" in window)) {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open("CkdbaOfflineQueueV16", 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("queue")) {
+              db.createObjectStore("queue", { keyPath: "qid", autoIncrement: true });
+            }
+          };
+          req.onsuccess = e => {
+            idbHandle = e.target.result;
+            loadQueueFromIdb().then(() => resolve(idbHandle));
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function loadQueueFromIdb() {
+      return new Promise(resolve => {
+        if (!idbHandle) {
+          updateOfflineQueueUI();
+          resolve(offlineQueueList);
+          return;
+        }
+        try {
+          const tx = idbHandle.transaction("queue", "readonly");
+          const req = tx.objectStore("queue").getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            if (rows.length > 0) {
+              offlineQueueList = rows;
+            }
+            updateOfflineQueueUI();
+            resolve(offlineQueueList);
+          };
+          req.onerror = () => {
+            updateOfflineQueueUI();
+            resolve(offlineQueueList);
+          };
+        } catch (_) {
+          updateOfflineQueueUI();
+          resolve(offlineQueueList);
+        }
+      });
     }
 
     function updateOfflineQueueUI() {
       const box = document.getElementById("offlineQueueBox");
       const cnt = document.getElementById("queueCount");
+      const detail = document.getElementById("queueDetailLabel");
       if (cnt) cnt.textContent = offlineQueueList.length;
+      if (detail && offlineQueueList.length > 0) {
+        const fCount = offlineQueueList.filter(x => x.kind === "fatigue").length;
+        const iCount = offlineQueueList.filter(x => x.kind === "inspeksi_submit").length;
+        const aCount = offlineQueueList.filter(x => x.kind === "inspeksi_approve").length;
+        const parts = [];
+        if (fCount) parts.push(`${fCount} Sandi Fatigue`);
+        if (iCount) parts.push(`${iCount} Laporan Inspeksi`);
+        if (aCount) parts.push(`${aCount} Approval SH`);
+        detail.textContent = `Rincian antrean: ${parts.join(", ")}. Otomatis terkirim saat kembali ONLINE.`;
+      }
       if (box) box.classList.toggle("hidden", offlineQueueList.length === 0);
     }
 
     function enqueueOfflineAction(actionObj) {
-      offlineQueueList.push(actionObj);
-      writeState("offline_queue_list", offlineQueueList);
-      updateOfflineQueueUI();
-      if (idbHandle) {
-        try {
-          const tx = idbHandle.transaction("queue", "readwrite");
-          tx.objectStore("queue").add(actionObj);
-        } catch (_) {}
-      }
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        if (!blob) return resolve("");
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = String(reader.result || "");
-          const idx = res.indexOf(",");
-          resolve(idx >= 0 ? res.slice(idx + 1) : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+      return new Promise(resolve => {
+        if (idbHandle) {
+          try {
+            const tx = idbHandle.transaction("queue", "readwrite");
+            const req = tx.objectStore("queue").add(actionObj);
+            req.onsuccess = e => {
+              const saved = { ...actionObj, qid: e.target.result };
+              offlineQueueList.push(saved);
+              // Simpan versi ringan di localStorage sebagai cadangan metadata
+              try {
+                writeState("offline_queue_list", offlineQueueList.map(item => ({
+                  qid: item.qid,
+                  kind: item.kind,
+                  payload: { ...item.payload, fotoUrl: "", ttdUrl: "", audioBase64: "" }
+                })));
+              } catch (_) {}
+              updateOfflineQueueUI();
+              resolve(saved);
+            };
+            req.onerror = () => {
+              offlineQueueList.push(actionObj);
+              updateOfflineQueueUI();
+              resolve(actionObj);
+            };
+            return;
+          } catch (_) {}
+        }
+        offlineQueueList.push(actionObj);
+        writeState("offline_queue_list", offlineQueueList);
+        updateOfflineQueueUI();
+        resolve(actionObj);
       });
     }
 
-    function getActiveMonthFilter() {
-      const d1 = document.getElementById("dashFatigueDate")?.value;
-      const d2 = document.getElementById("shPortalDate")?.value;
-      const base = (currentTab === "sh_portal" ? d2 : d1) || TODAY_STR;
-      return base.slice(0, 7);
-    }
-
-    // =========================================================================
-    // HELPER KAMERA BUKTI CEPAT (BUKA KAMERA HP / WEBCAM LAPTOP)
-    // =========================================================================
-    async function resizeImageFileToDataUrl(file) {
-      try {
-        if (typeof createImageBitmap === "function") {
-          const bmp = await createImageBitmap(file);
-          const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(bmp.width * scale));
-          c.height = Math.max(1, Math.round(bmp.height * scale));
-          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-          return c.toDataURL("image/jpeg", 0.75);
+    function removeQueueItemByQid(qid, fallbackIdx) {
+      return new Promise(resolve => {
+        if (idbHandle && qid !== undefined && qid !== null) {
+          try {
+            const tx = idbHandle.transaction("queue", "readwrite");
+            tx.objectStore("queue").delete(qid);
+          } catch (_) {}
         }
-      } catch (_) {}
-
-      return new Promise((resolve, reject) => {
-        const fr = new FileReader();
-        fr.onload = ev => resolve(ev.target.result);
-        fr.onerror = reject;
-        fr.readAsDataURL(file);
+        if (qid !== undefined && qid !== null) {
+          offlineQueueList = offlineQueueList.filter(x => x.qid !== qid);
+        } else if (typeof fallbackIdx === "number") {
+          offlineQueueList.splice(fallbackIdx, 1);
+        }
+        try {
+          writeState("offline_queue_list", offlineQueueList.map(item => ({
+            qid: item.qid,
+            kind: item.kind,
+            payload: { ...item.payload, fotoUrl: "", ttdUrl: "", audioBase64: "" }
+          })));
+        } catch (_) {}
+        updateOfflineQueueUI();
+        resolve();
       });
     }
 
-    function stopLiveCameraStream() {
-      if (activeCameraStream) {
-        try {
-          activeCameraStream.getTracks().forEach(t => t.stop());
-        } catch (_) {}
-        activeCameraStream = null;
-      }
-      const video = document.getElementById("liveCameraVideo");
-      if (video) video.srcObject = null;
+    // =========================================================================
+    // SINKRONISASI DATA ASLI DARI GOOGLE APPS SCRIPT (doGet)
+    // =========================================================================
+    function getActiveMonth() {
+      const d = (document.getElementById("dashFatigueDate")?.value || TODAY_STR);
+      return d.slice(0, 7);
     }
 
-    function closeLiveCameraModal() {
-      stopLiveCameraStream();
-      const modal = document.getElementById("liveCameraModal");
-      if (modal) modal.classList.add("hidden");
-    }
-
-    async function startLiveCameraStream() {
-      stopLiveCameraStream();
-      const video = document.getElementById("liveCameraVideo");
-      if (!video) return false;
+    async function fetchAllFromServer(monthStr = getActiveMonth(), silent = false) {
+      if (!isAppOnline() || isSyncingData) return false;
+      isSyncingData = true;
+      if (!silent) showToast("Menyinkronkan data dari spreadsheet...");
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: activeCameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        activeCameraStream = stream;
-        video.srcObject = stream;
-        await video.play();
-        return true;
-      } catch (_) {
-        try {
-          const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          activeCameraStream = fallbackStream;
-          video.srcObject = fallbackStream;
-          await video.play();
-          return true;
-        } catch (err) {
-          return false;
-        }
-      }
-    }
+        const url = `${GAS_URL}?month=${encodeURIComponent(monthStr)}&_t=${Date.now()}`;
+        const res = await fetch(url);
+        const json = await res.json();
 
-    async function openQuickCameraCapture(titleLabel, onPhotoCaptured) {
-      activeCameraCallback = onPhotoCaptured;
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-      if (isMobile) {
-        const nativeCamInput = document.createElement("input");
-        nativeCamInput.type = "file";
-        nativeCamInput.accept = "image/*";
-        nativeCamInput.setAttribute("capture", "environment");
-        nativeCamInput.onchange = async ev => {
-          const file = ev.target.files && ev.target.files[0];
-          if (!file) return;
-          const dataUrl = await resizeImageFileToDataUrl(file);
-          if (typeof activeCameraCallback === "function") {
-            activeCameraCallback(dataUrl);
-          }
-          showToast("📸 Foto dari kamera berhasil diambil");
-        };
-        nativeCamInput.click();
-        return;
-      }
-
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const titleEl = document.getElementById("liveCameraTitle");
-        if (titleEl) titleEl.textContent = `📷 ${titleLabel}`;
-        document.getElementById("liveCameraModal").classList.remove("hidden");
-
-        const started = await startLiveCameraStream();
-        if (started) return;
-        closeLiveCameraModal();
-      }
-
-      const fallbackInput = document.createElement("input");
-      fallbackInput.type = "file";
-      fallbackInput.accept = "image/*";
-      fallbackInput.setAttribute("capture", "environment");
-      fallbackInput.onchange = async ev => {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const dataUrl = await resizeImageFileToDataUrl(file);
-        if (typeof activeCameraCallback === "function") {
-          activeCameraCallback(dataUrl);
-        }
-      };
-      fallbackInput.click();
-    }
-
-    document.getElementById("closeCameraModalBtn").onclick = closeLiveCameraModal;
-
-    document.getElementById("switchCameraFacingBtn").onclick = async () => {
-      activeCameraFacing = activeCameraFacing === "environment" ? "user" : "environment";
-      await startLiveCameraStream();
-    };
-
-    document.getElementById("captureLivePhotoBtn").onclick = () => {
-      const video = document.getElementById("liveCameraVideo");
-      if (!video || !video.videoWidth) {
-        showToast("Kamera belum siap, tunggu sebentar...");
-        return;
-      }
-      const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(video.videoWidth * scale));
-      c.height = Math.max(1, Math.round(video.videoHeight * scale));
-      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-      const dataUrl = c.toDataURL("image/jpeg", 0.78);
-
-      closeLiveCameraModal();
-      if (typeof activeCameraCallback === "function") {
-        activeCameraCallback(dataUrl);
-      }
-      showToast("📸 Foto kamera berhasil diambil");
-    };
-
-    // =========================================================================
-    // SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT (doGet)
-    // =========================================================================
-    function applyMasterFromPayload(mObj) {
-      if (!mObj) return;
-      inspMasterData = {
-        area: Array.isArray(mObj.area) && mObj.area.length ? mObj.area : DEFAULT_AREA_OPTIONS,
-        excavator: Array.isArray(mObj.excavator) && mObj.excavator.length ? mObj.excavator : DEFAULT_EXCAVATOR_OPTIONS,
-        jalan: Array.isArray(mObj.jalan) && mObj.jalan.length ? mObj.jalan : DEFAULT_ROAD_OPTIONS,
-        sh: Array.isArray(mObj.sh) ? mObj.sh : []
-      };
-      writeState("insp_master_data", inspMasterData);
-    }
-
-    async function fetchAllLiveData(targetMonth = null, notify = false) {
-      if (!isAppOnline() || isSyncingNow) return;
-      const monthParam = (targetMonth || getActiveMonthFilter() || TODAY_STR.slice(0, 7)).slice(0, 7);
-      isSyncingNow = true;
-
-      const loginStatusEl = document.getElementById("loginSyncStatus");
-      const sfSyncEl = document.getElementById("sfLastSyncLabel");
-      const irSyncEl = document.getElementById("irLastSyncLabel");
-      if (loginStatusEl) loginStatusEl.textContent = "Menarik data server...";
-      if (sfSyncEl) sfSyncEl.textContent = "Menyinkronkan...";
-      if (irSyncEl) irSyncEl.textContent = "Menyinkronkan...";
-
-      try {
-        const [fatigueRes, syncAllRes] = await Promise.all([
-          fetch(`${GAS_URL}?month=${encodeURIComponent(monthParam)}`, { cache: "no-store" }).then(r => r.json()),
-          fetch(`${GAS_URL}?action=sync_all`, { cache: "no-store" }).then(r => r.json()).catch(() => null)
-        ]);
-
-        if (fatigueRes && fatigueRes.status === "success") {
-          if (Array.isArray(fatigueRes.karyawan)) {
-            masterKaryawan = fatigueRes.karyawan;
+        if (json && json.status === "success") {
+          if (Array.isArray(json.karyawan) && json.karyawan.length > 0) {
+            masterKaryawan = json.karyawan.map(k => ({
+              sn: normalizeSn(k.sn),
+              nama: String(k.nama || "").trim(),
+              jabatan: String(k.jabatan || "PENGAWAS").trim()
+            }));
             writeState("master_karyawan", masterKaryawan);
           }
-          if (Array.isArray(fatigueRes.users) && fatigueRes.users.length) {
-            usersDirectory = fatigueRes.users;
-            writeState("users_directory", usersDirectory);
+
+          if (Array.isArray(json.users) && json.users.length > 0) {
+            activeUsers = json.users.map(u => ({
+              sn: normalizeSn(u.sn),
+              nama: String(u.nama || "").trim(),
+              role: String(u.role || "LEAD").trim().toUpperCase()
+            }));
+            writeState("active_users", activeUsers);
           }
-          if (Array.isArray(fatigueRes.roster)) {
-            const fetchedMonth = fatigueRes.month || monthParam;
-            const otherMonths = fatigueRoster.filter(r => !String(r.date || "").startsWith(fetchedMonth));
-            fatigueRoster = [...otherMonths, ...fatigueRes.roster];
-            loadedFatigueMonth = fetchedMonth;
+
+          if (json.master && typeof json.master === "object") {
+            const mergedSh = (Array.isArray(json.master.sh) && json.master.sh.length > 0)
+              ? json.master.sh
+              : activeUsers.filter(u => u.role === "SH").map(u => ({ id: u.sn, nama: u.nama }));
+
+            inspMasterData = {
+              area: (Array.isArray(json.master.area) && json.master.area.length > 0) ? json.master.area : FALLBACK_MASTER.area,
+              excavator: (Array.isArray(json.master.excavator) && json.master.excavator.length > 0) ? json.master.excavator : FALLBACK_MASTER.excavator,
+              jalan: (Array.isArray(json.master.jalan) && json.master.jalan.length > 0) ? json.master.jalan : FALLBACK_MASTER.jalan,
+              sh: mergedSh.length > 0 ? mergedSh : FALLBACK_MASTER.sh
+            };
+            writeState("insp_master_data", inspMasterData);
+          }
+
+          if (Array.isArray(json.roster)) {
+            fatigueRoster = json.roster.map(r => ({
+              date: normalizeDateYMD(r.date),
+              shift: normalizeShiftCode(r.shift) || String(r.shift || "").trim().toUpperCase(),
+              snPengawas: normalizeSn(r.snPengawas),
+              namaPengawas: String(r.namaPengawas || "").trim(),
+              idUnit: String(r.idUnit || "").trim(),
+              snOperator: normalizeSn(r.snOperator),
+              namaOperator: String(r.namaOperator || "").trim(),
+              sesuai: String(r.sesuai || "").trim(),
+              status: String(r.status || "BELUM").trim().toUpperCase(),
+              evidence: String(r.evidence || "").trim()
+            }));
+            loadedFatigueMonth = json.month || monthStr;
             writeState("fatigue_roster", fatigueRoster);
             writeState("loaded_fatigue_month", loadedFatigueMonth);
           }
-          if (fatigueRes.master) applyMasterFromPayload(fatigueRes.master);
-          if (Array.isArray(fatigueRes.inspeksi)) {
-            inspectionList = fatigueRes.inspeksi;
+
+          if (Array.isArray(json.inspeksi)) {
+            const localCacheMap = {};
+            inspectionList.forEach(item => {
+              localCacheMap[item.uid] = item;
+            });
+
+            const pendingLocal = inspectionList.filter(localItem =>
+              localItem._localPending && !json.inspeksi.some(srvItem => srvItem.uid === localItem.uid)
+            );
+
+            const normalizedServerInsp = json.inspeksi.map(srv => {
+              const prev = localCacheMap[srv.uid] || {};
+              return {
+                ...srv,
+                fotoUrl: srv.fotoUrl || prev.fotoUrl || "",
+                ttdUrl: srv.ttdUrl || prev.ttdUrl || ""
+              };
+            });
+
+            inspectionList = [...pendingLocal, ...normalizedServerInsp];
             writeState("inspection_list", inspectionList);
           }
-          if (Array.isArray(fatigueRes.rosterInspeksi)) {
-            inspRosterList = fatigueRes.rosterInspeksi;
+
+          if (Array.isArray(json.rosterInspeksi)) {
+            inspRosterList = json.rosterInspeksi.filter(r => r.role !== "SH" && r.role !== "OPERATOR");
             writeState("insp_roster_list", inspRosterList);
           }
+
+          // Re-apply antrean offline lokal agar status terbaru tidak tertimpa sebelum sinkronisasi selesai
+          offlineQueueList.forEach(item => {
+            if (item.kind === "fatigue") applyFatigueEntryToState(item.payload, false);
+            if (item.kind === "inspeksi_submit") saveInspectionRecord(item.payload, true);
+          });
+
+          const nowStr = new Date().toTimeString().slice(0, 8);
+          const sfLbl = document.getElementById("sfLastSyncLabel");
+          const irLbl = document.getElementById("irLastSyncLabel");
+          if (sfLbl) sfLbl.textContent = `Sync Live: ${nowStr}`;
+          if (irLbl) irLbl.textContent = `Sync Live: ${nowStr}`;
+
+          populateLoginDatalist();
+          populateFatigueDatalists();
+          refreshVisibleViews();
+          if (!silent) showToast("✅ Data berhasil disinkronkan dari server");
+          return true;
         }
-
-        if (syncAllRes && syncAllRes.ok) {
-          if (Array.isArray(syncAllRes.users) && syncAllRes.users.length) {
-            usersDirectory = syncAllRes.users;
-            writeState("users_directory", usersDirectory);
-          }
-          if (syncAllRes.master) applyMasterFromPayload(syncAllRes.master);
-          if (Array.isArray(syncAllRes.inspeksi) && syncAllRes.inspeksi.length) {
-            inspectionList = syncAllRes.inspeksi;
-            writeState("inspection_list", inspectionList);
-          }
-          if (Array.isArray(syncAllRes.rosterInspeksi) && syncAllRes.rosterInspeksi.length) {
-            inspRosterList = syncAllRes.rosterInspeksi;
-            writeState("insp_roster_list", inspRosterList);
-          }
-        }
-
-        const timeStr = new Date().toTimeString().slice(0, 8);
-        if (loginStatusEl) loginStatusEl.textContent = `Tersinkron (${timeStr})`;
-        if (sfSyncEl) sfSyncEl.textContent = `Sync: ${timeStr}`;
-        if (irSyncEl) irSyncEl.textContent = `Sync: ${timeStr}`;
-
-        populateLoginDatalist();
-        populateFatigueDatalists();
-        if (activeUser && !isOperatorRole()) {
-          autoFillFatigueNames("pengawas");
-        }
-
-        if (currentTab === "input" && document.getElementById("inputModuleSelect")?.value === "inspeksi") {
-          renderInspectionForm();
-        } else if (currentTab === "dash") {
-          switchDashModule();
-        } else if (currentTab === "lead_portal") {
-          renderLeadReportsPortal();
-        } else if (currentTab === "sh_portal") {
-          renderShPortal();
-        }
-
-        if (notify) showToast("✅ Data berhasil disinkronkan dari Spreadsheet");
-      } catch (_) {
-        if (loginStatusEl) loginStatusEl.textContent = "Mode cache lokal";
-        if (sfSyncEl) sfSyncEl.textContent = "Data cache lokal";
-        if (irSyncEl) irSyncEl.textContent = "Data cache lokal";
-        if (notify) showToast("⚠️ Gagal terhubung ke server, menampilkan data tersimpan");
+      } catch (err) {
+        if (!silent) showToast("⚠️ Menggunakan data tersimpan lokal");
       } finally {
-        isSyncingNow = false;
+        isSyncingData = false;
+      }
+      return false;
+    }
+
+    function refreshVisibleViews() {
+      if (!activeUser) return;
+      if (currentTab === "dash") {
+        switchDashModule();
+      } else if (currentTab === "lead_portal") {
+        renderLeadReportsPortal();
+      } else if (currentTab === "sh_portal") {
+        renderShPortal();
       }
     }
 
     // =========================================================================
-    // 1. DIREKTORI PERSONEL & LOGIN SN TANPA PASSWORD
+    // 1. LOGIN BY SN WITHOUT PASSWORD
     // =========================================================================
-    function getCombinedPersonnelList() {
+    function getCombinedDirectory() {
       const map = new Map();
 
       masterKaryawan.forEach(k => {
-        const sn = String(k.sn || "").trim().toUpperCase();
+        const sn = normalizeSn(k.sn);
         if (!sn) return;
-        const jab = String(k.jabatan || "").trim().toUpperCase();
+        const jab = String(k.jabatan || "").toUpperCase();
         let role = "LEAD";
-        if (jab.includes("OPERATOR") || jab.includes("DRIVER")) role = "OPERATOR";
-        else if (jab.includes("SECTION HEAD") || jab === "SH" || sn.startsWith("SH")) role = "SH";
-
+        if (jab.includes("SECTION HEAD") || jab === "SH" || sn.startsWith("SH")) role = "SH";
+        else if (jab.includes("OPERATOR") || jab.includes("DRIVER")) role = "OPERATOR";
         map.set(sn, {
           sn,
-          nama: String(k.nama || sn).trim(),
+          nama: k.nama || sn,
           role,
-          jabatan: String(k.jabatan || role).trim()
+          jabatan: k.jabatan || role
         });
       });
 
-      usersDirectory.forEach(u => {
-        const sn = String(u.sn || "").trim().toUpperCase();
+      activeUsers.forEach(u => {
+        const sn = normalizeSn(u.sn);
         if (!sn) return;
         const existing = map.get(sn);
-        const role = String(u.role || existing?.role || "LEAD").trim().toUpperCase();
         map.set(sn, {
           sn,
-          nama: String(u.nama || existing?.nama || sn).trim(),
-          role,
-          jabatan: existing?.jabatan || (role === "SH" ? "Section Head" : role === "OPERATOR" ? "Operator" : "Lead of Mine")
+          nama: u.nama || (existing ? existing.nama : sn),
+          role: u.role || (existing ? existing.role : "LEAD"),
+          jabatan: existing ? existing.jabatan : (u.role === "SH" ? "Section Head" : "Lead of Mine")
         });
       });
 
       return Array.from(map.values());
-    }
-
-    function getActiveSectionHeads() {
-      const map = new Map();
-      (inspMasterData.sh || []).forEach(s => {
-        const id = String(s.id || "").trim().toUpperCase();
-        if (id) map.set(id, { id, nama: String(s.nama || id).trim() });
-      });
-      getCombinedPersonnelList().filter(p => p.role === "SH").forEach(p => {
-        if (!map.has(p.sn)) map.set(p.sn, { id: p.sn, nama: p.nama });
-      });
-      return Array.from(map.values());
-    }
-
-    function isSectionHeadSn(snRaw) {
-      const clean = String(snRaw || "").trim().toUpperCase();
-      if (!clean) return false;
-      if (clean.startsWith("SH")) return true;
-      if (getActiveSectionHeads().some(s => s.id === clean)) return true;
-      const person = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
-      return Boolean(person && person.role === "SH");
     }
 
     function populateLoginDatalist() {
       const dl = document.getElementById("loginSnDatalist");
       if (!dl) return;
-      const list = getCombinedPersonnelList();
-      dl.innerHTML = list.map(p =>
+      const dir = getCombinedDirectory();
+      dl.innerHTML = dir.map(p =>
         `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
       ).join("");
     }
 
     function lookupPersonnelBySn(snRaw) {
-      const clean = String(snRaw || "").trim().toUpperCase();
+      const clean = normalizeSn(snRaw);
       if (!clean) return null;
-      const found = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
+      const dir = getCombinedDirectory();
+      const found = dir.find(p => p.sn === clean);
       if (found) return { ...found };
-      const shFound = getActiveSectionHeads().find(s => s.id === clean);
-      if (shFound) {
-        return { sn: shFound.id, nama: shFound.nama, role: "SH", jabatan: "Section Head • CK DBA" };
-      }
       if (clean.startsWith("SH")) {
         return { sn: clean, nama: `Section Head ${clean}`, role: "SH", jabatan: "Section Head • CK DBA" };
       }
       if (clean.startsWith("OP")) {
         return { sn: clean, nama: `Operator ${clean}`, role: "OPERATOR", jabatan: "Operator (Dibatasi)" };
       }
-      return { sn: clean, nama: `Pengawas ${clean}`, role: "LEAD", jabatan: "Pengawas / Lead • CK DBA" };
+      return { sn: clean, nama: `Lead ${clean}`, role: "LEAD", jabatan: "Lead of Mine • CK DBA" };
     }
 
     function getRoleBadgeStyle(role) {
@@ -1761,7 +1750,7 @@
         };
       }
       return {
-        label: "LEAD / PENGAWAS",
+        label: "LEAD OF MINE (LEAD)",
         cls: "px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0",
         hdr: "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40"
       };
@@ -1847,23 +1836,23 @@
       updateOfflineQueueUI();
 
       if (activeUser.role === "SH") {
-        document.getElementById("dashModuleSelect").value = "sandi_fatigue";
-        switchMainTab("dash");
+        switchMainTab("sh_portal");
       } else {
         switchMainTab("input");
       }
-
-      fetchAllLiveData(TODAY_STR.slice(0, 7), false);
 
       if (isOperatorRole()) {
         showToast("⚠️ Peran OPERATOR tidak dapat mengisi Sandi Fatigue / Inspeksi");
       } else {
         showToast(`Masuk sebagai ${activeUser.nama} (${activeUser.role})`);
       }
+
+      if (isAppOnline()) {
+        fetchAllFromServer(TODAY_STR.slice(0, 7), true);
+      }
     }
 
     function logoutToLanding() {
-      closeLiveCameraModal();
       activeUser = null;
       localStorage.removeItem(STORAGE_PREFIX + "active_user");
       document.getElementById("mainAppShell").classList.add("hidden");
@@ -1876,7 +1865,7 @@
     }
 
     // =========================================================================
-    // 2. NAVIGASI TAB & DROPDOWN MODUL
+    // 2. TAB & DROPDOWN NAVIGATION
     // =========================================================================
     function switchMainTab(tab) {
       if (!activeUser) return;
@@ -1955,37 +1944,37 @@
     }
 
     // =========================================================================
-    // 3. SANDI FATIGUE CALL FORM & DASHBOARD (DATA REAL DARI SPREADSHEET)
+    // 3. SANDI FATIGUE CALL FORM & DASHBOARD
     // =========================================================================
     function populateFatigueDatalists() {
       const dlPengawas = document.getElementById("listPengawas");
       const dlOperator = document.getElementById("listOperator");
-      const all = getCombinedPersonnelList();
+      const dir = getCombinedDirectory();
 
-      const pengawasOnly = all.filter(p => p.role !== "OPERATOR");
-      const operatorOnly = all.filter(p => p.role === "OPERATOR");
+      const pengawasOnly = dir.filter(p => p.role === "LEAD" || p.role === "SH");
+      const operatorsOnly = dir.filter(p => p.role === "OPERATOR");
 
       if (dlPengawas) {
         dlPengawas.innerHTML = pengawasOnly.map(p =>
-          `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.jabatan)})</option>`
+          `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
         ).join("");
       }
       if (dlOperator) {
-        dlOperator.innerHTML = (operatorOnly.length ? operatorOnly : all).map(op =>
+        dlOperator.innerHTML = operatorsOnly.map(op =>
           `<option value="${escapeHtml(op.sn)}">${escapeHtml(op.sn)} - ${escapeHtml(op.nama)}</option>`
         ).join("");
       }
     }
 
     function autoFillFatigueNames(kind) {
-      const all = getCombinedPersonnelList();
+      const dir = getCombinedDirectory();
       if (kind === "pengawas") {
-        const sn = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
-        const found = all.find(p => p.sn.toUpperCase() === sn && p.role !== "OPERATOR");
-        document.getElementById("namaPengawas").value = found ? found.nama : (activeUser && activeUser.sn === sn ? activeUser.nama : "");
+        const sn = normalizeSn(document.getElementById("snPengawas").value);
+        const found = dir.find(p => p.sn === sn && (p.role === "LEAD" || p.role === "SH"));
+        document.getElementById("namaPengawas").value = found ? found.nama : "";
       } else {
-        const sn = (document.getElementById("snOperator").value || "").trim().toUpperCase();
-        const found = all.find(op => op.sn.toUpperCase() === sn);
+        const sn = normalizeSn(document.getElementById("snOperator").value);
+        const found = dir.find(p => p.sn === sn);
         document.getElementById("namaOperator").value = found ? found.nama : "";
       }
     }
@@ -2002,7 +1991,7 @@
       if (!isRecordingAudio) {
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-            throw new Error("Perangkat/browser tidak mendukung rekam suara langsung");
+            throw new Error("MediaRecorder tidak tersedia");
           }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const opts = typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported("audio/webm")
@@ -2027,8 +2016,8 @@
           btn.classList.replace("bg-rose-600", "bg-amber-600");
           statusEl.textContent = "🔴 Sedang merekam suara Sandi Fatigue...";
           resetBtn.classList.add("hidden");
-        } catch (err) {
-          showToast("Mikrofon tidak tersedia, silakan gunakan tombol Pilih File Audio.");
+        } catch (_) {
+          showToast("Mikrofon tidak diizinkan/tersedia. Gunakan tombol Pilih File Audio.");
         }
       } else {
         try {
@@ -2079,7 +2068,7 @@
 
     function showFatigueAudioReady(blob, fileName) {
       const audioEl = document.getElementById("audioPreview");
-      if (blob) {
+      if (blob && blob.size > 40) {
         audioEl.src = URL.createObjectURL(blob);
         audioEl.classList.remove("hidden");
       }
@@ -2088,17 +2077,33 @@
       document.getElementById("btnResetAudio").classList.remove("hidden");
     }
 
-    function applyFatigueEntryToState(entry) {
-      const evidenceStr = entry.fileUrl || (entry.audioBase64
-        ? "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
-        : "WAITING EVIDENCE (Kepengawasan Non Network)");
+    function blobToBase64(blob) {
+      return new Promise(resolve => {
+        if (!blob) {
+          resolve("");
+          return;
+        }
+        const fr = new FileReader();
+        fr.onload = () => {
+          const res = String(fr.result || "");
+          resolve(res.includes(",") ? res.split(",")[1] : "");
+        };
+        fr.onerror = () => resolve("");
+        fr.readAsDataURL(blob);
+      });
+    }
+
+    function applyFatigueEntryToState(entry, persist = true) {
+      const evidenceStr = (entry.hasAudio || entry.audioBase64)
+        ? (entry.fileUrl || "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1")
+        : "WAITING EVIDENCE (Kepengawasan Non Network)";
 
       let matched = false;
       fatigueRoster = fatigueRoster.map(row => {
         if (
           normalizeDateYMD(row.date) === normalizeDateYMD(entry.date) &&
           normalizeShiftCode(row.shift) === normalizeShiftCode(entry.shift) &&
-          String(row.snPengawas || "").toUpperCase() === String(entry.snPengawas || "").toUpperCase()
+          normalizeSn(row.snPengawas) === normalizeSn(entry.snPengawas)
         ) {
           matched = true;
           return {
@@ -2117,12 +2122,12 @@
 
       if (!matched) {
         fatigueRoster.unshift({
-          date: normalizeDateYMD(entry.date) || entry.date,
+          date: normalizeDateYMD(entry.date),
           shift: normalizeShiftCode(entry.shift) || entry.shift,
-          snPengawas: entry.snPengawas,
+          snPengawas: normalizeSn(entry.snPengawas),
           namaPengawas: entry.namaPengawas,
           idUnit: entry.idUnit,
-          snOperator: entry.snOperator,
+          snOperator: normalizeSn(entry.snOperator),
           namaOperator: entry.namaOperator || entry.snOperator,
           sesuai: entry.sesuai,
           status: "SUDAH",
@@ -2130,7 +2135,7 @@
         });
       }
 
-      writeState("fatigue_roster", fatigueRoster);
+      if (persist) writeState("fatigue_roster", fatigueRoster);
     }
 
     async function submitFatigueForm() {
@@ -2139,9 +2144,10 @@
         return;
       }
 
-      const dateVal = normalizeDateYMD(document.getElementById("dateInput").value) || TODAY_STR;
-      const shiftVal = normalizeShiftCode(document.getElementById("shiftInput").value) || "DS";
-      const snPengawas = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
+      const btn = document.getElementById("btnSubmitFatigue");
+      const dateVal = document.getElementById("dateInput").value || TODAY_STR;
+      const shiftVal = document.getElementById("shiftInput").value || "DS";
+      const snPengawas = normalizeSn(document.getElementById("snPengawas").value);
       const pengawasPerson = lookupPersonnelBySn(snPengawas);
 
       if (pengawasPerson && pengawasPerson.role === "OPERATOR") {
@@ -2151,7 +2157,7 @@
 
       const namaPengawas = (document.getElementById("namaPengawas").value || "").trim() || (pengawasPerson ? pengawasPerson.nama : snPengawas);
       const idUnit = (document.getElementById("idUnit").value || "").trim().toUpperCase();
-      const snOperator = (document.getElementById("snOperator").value || "").trim().toUpperCase();
+      const snOperator = normalizeSn(document.getElementById("snOperator").value);
       const namaOperator = (document.getElementById("namaOperator").value || "").trim() || snOperator;
       const checkedRadio = document.querySelector('input[name="sesuai"]:checked');
       const sesuai = checkedRadio ? checkedRadio.value : "YA";
@@ -2161,13 +2167,15 @@
         return;
       }
 
-      const btn = document.getElementById("btnSubmitFatigue");
-      btn.disabled = true;
-      btn.textContent = "MENGIRIM DATA...";
+      if (btn) btn.disabled = true;
+      showLoadingStatus(
+        "Mengirim Sandi Fatigue Call...",
+        "Menyiapkan rekaman suara dan data kepengawasan untuk disimpan ke server...",
+        40,
+        "loading"
+      );
 
-      const audioBase64 = fatigueAudioBlob ? await blobToBase64(fatigueAudioBlob) : "";
-      const mimeType = fatigueAudioBlob ? (fatigueAudioBlob.type || "audio/webm") : "";
-
+      const audioBase64 = await blobToBase64(fatigueAudioBlob);
       const payload = {
         date: dateVal,
         shift: shiftVal,
@@ -2177,30 +2185,56 @@
         snOperator,
         namaOperator,
         sesuai,
+        hasAudio: Boolean(fatigueAudioBlob),
         audioBase64,
-        mimeType
+        mimeType: fatigueAudioBlob ? (fatigueAudioBlob.type || "audio/webm") : "",
+        fileName: fatigueAudioName
       };
 
       if (isAppOnline()) {
-        applyFatigueEntryToState(payload);
+        showLoadingStatus(
+          "Menyimpan ke Google Drive & Spreadsheet...",
+          "Mohon tunggu hingga proses upload audio selesai...",
+          75,
+          "loading"
+        );
         try {
           const res = await fetch(GAS_URL, {
             method: "POST",
             body: JSON.stringify(payload)
-          }).then(r => r.json()).catch(() => null);
-
-          if (res && res.fileUrl) {
-            applyFatigueEntryToState({ ...payload, fileUrl: res.fileUrl });
-          }
-        } catch (_) {}
-        showToast("✅ Data Sandi Fatigue terkirim & tersimpan di Spreadsheet!");
+          });
+          const json = await res.json();
+          if (json && json.fileUrl) payload.fileUrl = json.fileUrl;
+          applyFatigueEntryToState(payload, true);
+          showLoadingStatus(
+            "Sandi Fatigue Berhasil Terkirim!",
+            "Data dan evidence voice telah tersimpan di Spreadsheet.",
+            100,
+            "success"
+          );
+        } catch (_) {
+          applyFatigueEntryToState(payload, true);
+          await enqueueOfflineAction({ kind: "fatigue", payload });
+          showLoadingStatus(
+            "Tersimpan di Antrean Offline HP",
+            "Jaringan lambat/terputus. Data disimpan lokal dan otomatis terkirim saat koneksi stabil.",
+            100,
+            "offline"
+          );
+        }
       } else {
-        enqueueOfflineAction({ kind: "fatigue", payload });
-        showToast("📦 Offline: Data Sandi Fatigue masuk antrean HP");
+        applyFatigueEntryToState(payload, true);
+        await enqueueOfflineAction({ kind: "fatigue", payload });
+        showLoadingStatus(
+          "Tersimpan Secara Offline di HP",
+          "Data & rekaman suara tersimpan aman dan akan otomatis terkirim saat kembali ONLINE.",
+          100,
+          "offline"
+        );
       }
 
-      btn.disabled = false;
-      btn.textContent = "KIRIM DATA SANDI FATIGUE";
+      if (btn) btn.disabled = false;
+      hideLoadingStatus(1400);
 
       document.getElementById("idUnit").value = "";
       document.getElementById("snOperator").value = "";
@@ -2213,18 +2247,18 @@
       switchMainTab("dash");
     }
 
-    function onFatigueDashFilterChange() {
+    async function onFatigueFilterChange() {
       const fDate = document.getElementById("dashFatigueDate").value || TODAY_STR;
-      const targetMonth = fDate.slice(0, 7);
-      renderFatigueDashboard();
-      if (isAppOnline() && targetMonth && targetMonth !== loadedFatigueMonth) {
-        fetchAllLiveData(targetMonth, false);
+      const fMonth = fDate.slice(0, 7);
+      if (isAppOnline() && fMonth !== loadedFatigueMonth) {
+        await fetchAllFromServer(fMonth, true);
       }
+      renderFatigueDashboard();
     }
 
     function renderFatigueDashboard() {
-      const fDate = normalizeDateYMD(document.getElementById("dashFatigueDate").value) || TODAY_STR;
-      const fShift = normalizeShiftCode(document.getElementById("dashFatigueShift").value) || "DS";
+      const fDate = document.getElementById("dashFatigueDate").value || TODAY_STR;
+      const fShift = document.getElementById("dashFatigueShift").value || "DS";
       const tbody = document.getElementById("sfDashTableBody");
       if (!tbody) return;
       tbody.innerHTML = "";
@@ -2236,13 +2270,10 @@
       let sudah = 0;
 
       if (rows.length === 0) {
-        const hint = isSyncingNow
-          ? "Sedang memuat data roster dari Spreadsheet..."
-          : `Tidak ada data roster Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}). Klik ↻ Refresh untuk menyinkronkan.`;
-        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">${hint}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada data roster Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}). Klik ↻ Refresh jika baru saja diisi.</td></tr>`;
       } else {
         rows.forEach((row, idx) => {
-          const isDone = String(row.status || "").toUpperCase() === "SUDAH";
+          const isDone = row.status === "SUDAH";
           if (isDone) sudah++;
 
           const badge = isDone
@@ -2278,30 +2309,132 @@
     }
 
     // =========================================================================
-    // 4. FORM INSPEKSI (FCI, DCI 7 KOMPONEN, & URCI 8 KOMPONEN — TAMPILAN SERAGAM)
+    // 4. FITUR KAMERA LANGSUNG (MOBILE & DESKTOP)
     // =========================================================================
-    function renderUniformParameterCards(items, suffixLabel = "") {
-      return items.map((entry, idx) => {
-        const title = entry.length === 3 ? entry[1] : `${entry[0]}${suffixLabel ? " " + suffixLabel : ""}`;
-        const desc5To1 = entry.length === 3 ? entry[2] : entry[1];
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    }
 
-        return `
-          <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3">
-            <p class="insp-label">${idx + 1}. ${escapeHtml(title)}*</p>
-            <table class="criteria-table">
-              ${desc5To1.map((txt, dIdx) => `
-                <tr>
-                  <td class="w-10 text-center font-black text-amber-300">${5 - dIdx}</td>
-                  <td class="whitespace-pre-line">${escapeHtml(txt)}</td>
-                </tr>
-              `).join("")}
-            </table>
-            <div class="score-grid" data-comp-idx="${idx}">
-              ${[1, 2, 3, 4, 5].map(val => `<button type="button" class="score-btn" data-score="${val}">${val}</button>`).join("")}
-            </div>
+    async function openQuickCameraCapture(titleLabel, callback) {
+      onCameraPhotoCaptured = callback;
+
+      if (isMobileDevice()) {
+        const tempCamInput = document.createElement("input");
+        tempCamInput.type = "file";
+        tempCamInput.accept = "image/*";
+        tempCamInput.setAttribute("capture", "environment");
+        tempCamInput.onchange = async ev => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const compressed = await compressImageFile(file);
+          if (onCameraPhotoCaptured) onCameraPhotoCaptured(compressed);
+        };
+        tempCamInput.click();
+        return;
+      }
+
+      const modal = document.getElementById("cameraCaptureModal");
+      const video = document.getElementById("cameraVideoPreview");
+      document.getElementById("cameraModalTitle").textContent = titleLabel || "Ambil Foto Bukti";
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Kamera browser tidak didukung");
+        }
+        stopActiveCameraStream();
+        activeCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacingMode },
+          audio: false
+        });
+        video.srcObject = activeCameraStream;
+        modal.classList.remove("hidden");
+      } catch (_) {
+        const fallbackInput = document.createElement("input");
+        fallbackInput.type = "file";
+        fallbackInput.accept = "image/*";
+        fallbackInput.setAttribute("capture", "environment");
+        fallbackInput.onchange = async ev => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const compressed = await compressImageFile(file);
+          if (onCameraPhotoCaptured) onCameraPhotoCaptured(compressed);
+        };
+        fallbackInput.click();
+      }
+    }
+
+    function stopActiveCameraStream() {
+      if (activeCameraStream) {
+        try {
+          activeCameraStream.getTracks().forEach(t => t.stop());
+        } catch (_) {}
+        activeCameraStream = null;
+      }
+    }
+
+    function closeCameraModal() {
+      stopActiveCameraStream();
+      document.getElementById("cameraCaptureModal").classList.add("hidden");
+    }
+
+    async function switchCameraFacing() {
+      cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+      await openQuickCameraCapture(document.getElementById("cameraModalTitle").textContent, onCameraPhotoCaptured);
+    }
+
+    function snapCameraFrame() {
+      const video = document.getElementById("cameraVideoPreview");
+      if (!video || !video.videoWidth) return;
+      const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(video.videoWidth * scale));
+      c.height = Math.max(1, Math.round(video.videoHeight * scale));
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.72);
+      closeCameraModal();
+      if (onCameraPhotoCaptured) onCameraPhotoCaptured(dataUrl);
+      showToast("📸 Foto kamera berhasil diambil");
+    }
+
+    async function compressImageFile(file) {
+      try {
+        if (typeof createImageBitmap === "function") {
+          const bmp = await createImageBitmap(file);
+          const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(bmp.width * scale));
+          c.height = Math.max(1, Math.round(bmp.height * scale));
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", 0.72);
+        }
+      } catch (_) {}
+      return new Promise(resolve => {
+        const fr = new FileReader();
+        fr.onload = ev => resolve(ev.target.result);
+        fr.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 5. FORM INSPEKSI (FCI, DCI & URCI SERAGAM + LOADING + OFFLINE)
+    // =========================================================================
+    function renderUniformParameterCards(items) {
+      return items.map(([compName, descArr], idx) => `
+        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+          <p class="insp-label">${idx + 1}. ${escapeHtml(compName)}*</p>
+          <table class="criteria-table">
+            ${descArr.map((txt, dIdx) => `
+              <tr>
+                <td class="w-10 text-center font-black text-amber-300 align-middle">${5 - dIdx}</td>
+                <td>${escapeHtml(txt)}</td>
+              </tr>
+            `).join("")}
+          </table>
+          <div class="score-grid" data-comp-idx="${idx}">
+            ${[1, 2, 3, 4, 5].map(val => `<button type="button" class="score-btn" data-score="${val}">${val}</button>`).join("")}
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
     }
 
     function renderInspectionForm() {
@@ -2313,15 +2446,24 @@
       const isUrci = Boolean(tpl.isUrci);
       const isDci = Boolean(tpl.isDci);
 
-      const allPersonnel = getCombinedPersonnelList();
-      const leadAndShOptions = allPersonnel.filter(p => p.role === "LEAD" || p.role === "SH");
-      const shCandidates = getActiveSectionHeads();
+      const dir = getCombinedDirectory();
+      const leadAndShOptions = dir.filter(p => p.role === "LEAD" || p.role === "SH");
 
-      const areaOptions = inspMasterData.area && inspMasterData.area.length ? inspMasterData.area : DEFAULT_AREA_OPTIONS;
-      const excavatorOptions = inspMasterData.excavator && inspMasterData.excavator.length
+      const shCandidates = (inspMasterData.sh && inspMasterData.sh.length > 0)
+        ? inspMasterData.sh
+        : dir.filter(p => p.role === "SH").map(s => ({ id: s.sn, nama: s.nama }));
+
+      const excaOptions = (inspMasterData.excavator && inspMasterData.excavator.length > 0)
         ? inspMasterData.excavator
-        : DEFAULT_EXCAVATOR_OPTIONS;
-      const roadOptions = inspMasterData.jalan && inspMasterData.jalan.length ? inspMasterData.jalan : DEFAULT_ROAD_OPTIONS;
+        : FALLBACK_MASTER.excavator;
+
+      const areaOptions = (inspMasterData.area && inspMasterData.area.length > 0)
+        ? inspMasterData.area
+        : FALLBACK_MASTER.area;
+
+      const roadOptions = (inspMasterData.jalan && inspMasterData.jalan.length > 0)
+        ? inspMasterData.jalan
+        : FALLBACK_MASTER.jalan;
 
       const scores = {};
       let photoDataUrl = "";
@@ -2335,7 +2477,7 @@
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700/70 pb-3 mb-4">
           <div>
             <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">
-              Form Inspeksi • Sesi SN Aktif
+              Form Inspeksi • Sesi SN Aktif (Mendukung Online &amp; Offline)
             </span>
             <h2 class="text-base sm:text-lg font-black text-white">
               ${escapeHtml(tpl.title)}
@@ -2412,7 +2554,7 @@
                   id="inspQuickPhotoBtn"
                   class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
                 >
-                  📷 Foto DCI Cepat
+                  📷 Buka Kamera DCI
                 </button>
               </div>
               <img id="inspPhotoPreview" alt="Preview Foto DCI" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
@@ -2432,11 +2574,11 @@
                 <canvas id="inspSignatureCanvas" width="600" height="300" class="signature-canvas"></canvas>
                 <div
                   id="sigLockOverlay"
-                  class="absolute inset-0 bg-white/95 hover:bg-white border-2 border-dashed border-slate-400 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
+                  class="absolute inset-0 bg-white/95 hover:bg-white/90 border-2 border-dashed border-slate-400 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
                 >
                   <span class="text-xl">🔒</span>
                   <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Tap to unlock</span>
-                  <span class="text-[11px] text-slate-600">Ketuk untuk mengaktifkan area tanda tangan</span>
+                  <span class="text-[11px] text-slate-600 font-medium">Ketuk untuk mengaktifkan area tanda tangan putih</span>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
@@ -2476,7 +2618,7 @@
             <div>
               <label for="urciSnSelect" class="insp-label">SN*</label>
               <select id="urciSnSelect" class="insp-control">
-                ${(leadAndShOptions.length ? leadAndShOptions : [activeUser]).map(p =>
+                ${leadAndShOptions.map(p =>
                   `<option value="${escapeHtml(p.sn)}" ${p.sn === activeUser.sn ? "selected" : ""}>${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
                 ).join("")}
               </select>
@@ -2521,10 +2663,7 @@
           </div>
 
           <div class="mt-4 space-y-3">
-            ${renderUniformParameterCards(
-              tpl.items.map(([compTitle, desc1To5]) => [compTitle, [...desc1To5].reverse()]),
-              "URCI"
-            )}
+            ${renderUniformParameterCards(tpl.items)}
           </div>
 
           <div class="mt-4 space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
@@ -2539,7 +2678,7 @@
             </div>
 
             <div>
-              <label for="inspShTarget" class="insp-label">Nama Atasan URCI*</label>
+              <label for="inspShTarget" class="insp-label">Nama Atasan URCI (Section Head)*</label>
               <select id="inspShTarget" class="insp-control">
                 <option value="">-- Pilih Nama Atasan (Section Head) --</option>
                 ${shCandidates.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.id)})</option>`).join("")}
@@ -2555,7 +2694,7 @@
                   id="inspQuickPhotoBtn"
                   class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
                 >
-                  📷 Foto URCI Cepat
+                  📷 Buka Kamera URCI
                 </button>
               </div>
               <img id="inspPhotoPreview" alt="Preview Foto URCI" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
@@ -2567,11 +2706,11 @@
                 <canvas id="inspSignatureCanvas" width="600" height="300" class="signature-canvas"></canvas>
                 <div
                   id="sigLockOverlay"
-                  class="absolute inset-0 bg-white/95 hover:bg-white border-2 border-dashed border-slate-400 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
+                  class="absolute inset-0 bg-white/95 hover:bg-white/90 border-2 border-dashed border-slate-400 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
                 >
                   <span class="text-xl">🔒</span>
                   <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Tap to unlock</span>
-                  <span class="text-[11px] text-slate-600">Ketuk untuk mengaktifkan area tanda tangan</span>
+                  <span class="text-[11px] text-slate-600 font-medium">Ketuk untuk mengaktifkan area tanda tangan putih</span>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
@@ -2609,7 +2748,7 @@
               <label for="fciExcavator" class="insp-label">Front / Excavator*</label>
               <select id="fciExcavator" class="insp-control">
                 <option value="">-- Pilih Front / Excavator --</option>
-                ${excavatorOptions.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("")}
+                ${excaOptions.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -2643,7 +2782,7 @@
             </div>
             <div class="sm:col-span-2">
               <label for="inspNotes" class="insp-label">Catatan Temuan*</label>
-              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi front / excavator..." class="insp-control"></textarea>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi lapangan..." class="insp-control"></textarea>
             </div>
           </div>
 
@@ -2656,7 +2795,7 @@
                 id="inspQuickPhotoBtn"
                 class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
               >
-                📷 Foto Bukti Cepat
+                📷 Buka Kamera FCI
               </button>
             </div>
             <img id="inspPhotoPreview" alt="Preview Foto" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
@@ -2734,15 +2873,12 @@
       document.getElementById("inspPhotoFile").onchange = async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const dataUrl = await resizeImageFileToDataUrl(file);
-        setPhoto(dataUrl);
+        const compressed = await compressImageFile(file);
+        setPhoto(compressed);
       };
 
       document.getElementById("inspQuickPhotoBtn").onclick = () => {
-        const camTitle = isDci ? "Foto DCI Cepat" : (isUrci ? "Foto URCI Cepat" : "Foto Bukti Cepat FCI");
-        openQuickCameraCapture(camTitle, capturedUrl => {
-          setPhoto(capturedUrl);
-        });
+        openQuickCameraCapture(`Kamera Bukti ${tpl.title}`, dataUrl => setPhoto(dataUrl));
       };
 
       const sigCanvas = document.getElementById("inspSignatureCanvas");
@@ -2789,8 +2925,10 @@
         sigDrawn = false;
       };
 
+      // Kirim Inspeksi dengan Indikator Loading & Dukungan Offline Penuh
       document.getElementById("inspSubmitBtn").onclick = async () => {
-        const shSn = (document.getElementById("inspShTarget").value || "").trim().toUpperCase();
+        const submitBtn = document.getElementById("inspSubmitBtn");
+        const shSn = normalizeSn(document.getElementById("inspShTarget").value);
         const notes = (document.getElementById("inspNotes").value || "").trim();
         const avgRaw = (document.getElementById("inspAvgScore").value || "0.00").replace(",", ".");
 
@@ -2805,7 +2943,7 @@
         if (isUrci) {
           dtStr = ((document.getElementById("urciDateTime").value || "").trim() || nowLocal).replace("T", " ");
           shiftStr = document.getElementById("urciShift").value || "DS";
-          snPelapor = (document.getElementById("urciSnSelect").value || activeUser.sn).trim().toUpperCase();
+          snPelapor = normalizeSn(document.getElementById("urciSnSelect").value || activeUser.sn);
           const pMatch = lookupPersonnelBySn(snPelapor);
           namaPelapor = pMatch ? pMatch.nama : activeUser.nama;
           roadName = (document.getElementById("urciRoadName").value || "").trim();
@@ -2846,6 +2984,14 @@
           return;
         }
 
+        if (submitBtn) submitBtn.disabled = true;
+        showLoadingStatus(
+          `Mengirim Laporan ${tpl.title}...`,
+          "Mengompresi foto bukti & tanda tangan digital...",
+          30,
+          "loading"
+        );
+
         const record = {
           uid: "INSP-" + Date.now(),
           templateKey: selectedInspTemplate,
@@ -2866,22 +3012,58 @@
           waktuResponSh: "",
           skor: tpl.items.map((itemArr, i) => [itemArr[0], scores[i]]),
           fotoUrl: photoDataUrl,
-          ttdUrl: sigCanvas.toDataURL("image/png")
+          ttdUrl: sigCanvas.toDataURL("image/png"),
+          _localPending: true
         };
 
         if (isAppOnline()) {
-          saveInspectionRecord(record);
+          showLoadingStatus(
+            "Menyimpan ke Google Drive & Spreadsheet...",
+            "Mengunggah foto bukti, TTD, dan rincian skor ke server. Mohon jangan tutup halaman...",
+            72,
+            "loading"
+          );
+
           try {
-            await fetch(GAS_URL, {
+            const res = await fetch(GAS_URL, {
               method: "POST",
               body: JSON.stringify({ action: "submit", id: activeUser.sn, data: record })
-            }).catch(() => {});
-          } catch (_) {}
-          showToast(`✅ ${tpl.title} berhasil disimpan (Status: Belum Di-Approve SH)`);
+            });
+            const json = await res.json();
+            if (json && json.ok === false) {
+              throw new Error(json.error || "Gagal menyimpan di server");
+            }
+            delete record._localPending;
+            saveInspectionRecord(record, true);
+            showLoadingStatus(
+              "Laporan Inspeksi Berhasil Terkirim!",
+              `${tpl.title} sudah tersimpan di Google Drive & Spreadsheet.`,
+              100,
+              "success"
+            );
+          } catch (_) {
+            saveInspectionRecord(record, true);
+            await enqueueOfflineAction({ kind: "inspeksi_submit", payload: record });
+            showLoadingStatus(
+              "Tersimpan di Antrean Offline HP",
+              "Koneksi lambat/terputus saat mengunggah foto. Laporan & foto disimpan di HP dan otomatis terkirim saat online.",
+              100,
+              "offline"
+            );
+          }
         } else {
-          enqueueOfflineAction({ kind: "inspeksi_submit", payload: record });
-          showToast("📦 Offline: Inspeksi masuk antrean HP");
+          saveInspectionRecord(record, true);
+          await enqueueOfflineAction({ kind: "inspeksi_submit", payload: record });
+          showLoadingStatus(
+            "Inspeksi Tersimpan Offline di HP",
+            "Foto bukti, TTD, dan seluruh skor tersimpan aman di perangkat dan akan otomatis terkirim saat kembali ONLINE.",
+            100,
+            "offline"
+          );
         }
+
+        if (submitBtn) submitBtn.disabled = false;
+        hideLoadingStatus(1500);
 
         document.getElementById("dashInspRosterDate").value = normalizeDateYMD(dtStr) || TODAY_STR;
         document.getElementById("dashInspRosterShift").value = shiftStr;
@@ -2891,44 +3073,44 @@
       };
     }
 
-    function saveInspectionRecord(record) {
+    function saveInspectionRecord(record, persist = true) {
       inspectionList = [record, ...inspectionList.filter(r => r.uid !== record.uid)];
-      writeState("inspection_list", inspectionList);
-
-      if (record.rolePelapor === "SH" || isSectionHeadSn(record.sn)) {
-        return;
-      }
+      if (persist) writeState("inspection_list", inspectionList);
 
       const tgl = normalizeDateYMD(record.tanggal) || TODAY_STR;
       let found = false;
       inspRosterList = inspRosterList.map(r => {
-        if (normalizeDateYMD(r.tgl) === tgl && normalizeShiftCode(r.shift) === normalizeShiftCode(record.shift) && String(r.sn || "").toUpperCase() === String(record.sn || "").toUpperCase()) {
+        if (
+          normalizeDateYMD(r.tgl) === tgl &&
+          normalizeShiftCode(r.shift) === normalizeShiftCode(record.shift) &&
+          normalizeSn(r.sn) === normalizeSn(record.sn)
+        ) {
           found = true;
           return { ...r, done: true };
         }
         return r;
       });
-      if (!found) {
+      if (!found && record.rolePelapor === "LEAD") {
         inspRosterList.unshift({
           tgl,
           shift: normalizeShiftCode(record.shift) || record.shift,
-          sn: record.sn,
+          sn: normalizeSn(record.sn),
           nama: record.namaPelapor,
           role: record.rolePelapor,
           done: true
         });
       }
-      writeState("insp_roster_list", inspRosterList);
+      if (persist) writeState("insp_roster_list", inspRosterList);
     }
 
     // =========================================================================
-    // 5. DASHBOARD INSPEKSI (DENGAN KOLOM SH APPROVE & TANPA BARIS ROLE SH)
+    // 6. DASHBOARD INSPEKSI
     // =========================================================================
     function resolveSectionHeadLabel(snSh) {
       if (!snSh) return "-";
-      const clean = String(snSh).trim().toUpperCase();
-      const shItem = getActiveSectionHeads().find(s => s.id === clean);
-      if (shItem) return `${shItem.nama} (${shItem.id})`;
+      const clean = normalizeSn(snSh);
+      const fromMaster = (inspMasterData.sh || []).find(item => normalizeSn(item.id) === clean);
+      if (fromMaster) return `${fromMaster.nama} (${fromMaster.id})`;
       const p = lookupPersonnelBySn(clean);
       return p ? `${p.nama} (${p.sn})` : clean;
     }
@@ -2944,8 +3126,8 @@
     }
 
     function renderInspRosterDashboard(selectedDetailUid = null) {
-      const fDate = normalizeDateYMD(document.getElementById("dashInspRosterDate").value) || TODAY_STR;
-      const fShift = normalizeShiftCode(document.getElementById("dashInspRosterShift").value) || "DS";
+      const fDate = document.getElementById("dashInspRosterDate").value || TODAY_STR;
+      const fShift = document.getElementById("dashInspRosterShift").value || "DS";
       const fCat = document.getElementById("dashInspCategoryFilter").value || "ALL";
 
       const rosterTbody = document.getElementById("irDashTableBody");
@@ -2954,8 +3136,8 @@
       const rRows = inspRosterList.filter(r =>
         normalizeDateYMD(r.tgl) === fDate &&
         normalizeShiftCode(r.shift) === fShift &&
-        String(r.role || "").toUpperCase() !== "SH" &&
-        !isSectionHeadSn(r.sn)
+        r.role !== "SH" &&
+        r.role !== "OPERATOR"
       );
       let sudah = 0;
 
@@ -2971,19 +3153,16 @@
             : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
 
           const matchingRec = inspectionList.find(rec =>
-            String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
+            normalizeSn(rec.sn) === normalizeSn(row.sn) &&
             normalizeDateYMD(rec.tanggal) === normalizeDateYMD(row.tgl) &&
             normalizeShiftCode(rec.shift) === normalizeShiftCode(row.shift) &&
             (fCat === "ALL" || rec.templateKey === fCat)
           ) || inspectionList.find(rec =>
-            String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
+            normalizeSn(rec.sn) === normalizeSn(row.sn) &&
             (fCat === "ALL" || rec.templateKey === fCat)
           );
 
-          const shApproveCol = matchingRec && matchingRec.snSh
-            ? `<span class="text-cyan-300 font-semibold">${escapeHtml(resolveSectionHeadLabel(matchingRec.snSh))}</span>`
-            : `<span class="text-slate-500">-</span>`;
-
+          const shApprovalCol = matchingRec ? resolveSectionHeadLabel(matchingRec.snSh) : "-";
           const approveStatusCol = matchingRec
             ? renderShApprovalBadge(matchingRec.status)
             : renderShApprovalBadge("Pending SH");
@@ -2995,7 +3174,7 @@
               <td class="p-2.5 border-b border-slate-800 font-semibold text-white">${escapeHtml(row.nama)}</td>
               <td class="p-2.5 border-b border-slate-800 text-slate-300">Lead of Mine (LEAD)</td>
               <td class="p-2.5 border-b border-slate-800 text-center">${inputBadge}</td>
-              <td class="p-2.5 border-b border-slate-800">${shApproveCol}</td>
+              <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(shApprovalCol)}</td>
               <td class="p-2.5 border-b border-slate-800 text-center">${approveStatusCol}</td>
             </tr>
           `;
@@ -3020,12 +3199,8 @@
       const tbody = document.getElementById("inspResultsTableBody");
       const countPill = document.getElementById("inspResultsCountPill");
 
-      const nonShInspections = inspectionList.filter(rec =>
-        String(rec.rolePelapor || "").toUpperCase() !== "SH" &&
-        !isSectionHeadSn(rec.sn)
-      );
-
-      const matchingResults = nonShInspections.filter(rec => {
+      const nonShResults = inspectionList.filter(rec => rec.rolePelapor !== "SH" && rec.rolePelapor !== "OPERATOR");
+      const matchingResults = nonShResults.filter(rec => {
         const dateMatch = !fDate || normalizeDateYMD(rec.tanggal) === fDate;
         const shiftMatch = !fShift || normalizeShiftCode(rec.shift) === fShift;
         const catMatch = fCat === "ALL" || rec.templateKey === fCat;
@@ -3034,7 +3209,7 @@
 
       const listToShow = matchingResults.length > 0
         ? matchingResults
-        : nonShInspections.filter(rec => fCat === "ALL" || rec.templateKey === fCat);
+        : nonShResults.filter(rec => fCat === "ALL" || rec.templateKey === fCat);
 
       if (countPill) countPill.textContent = `${listToShow.length} Hasil`;
 
@@ -3065,6 +3240,10 @@
           ? `${rec.namaJalan} (STA ${rec.sta ?? 0})`
           : rec.area;
 
+        const syncTag = rec._localPending
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">Offline Queue</span>`
+          : "";
+
         tbody.innerHTML += `
           <tr
             data-res-uid="${escapeHtml(rec.uid)}"
@@ -3072,16 +3251,16 @@
           >
             <td class="p-2.5 border-b border-slate-800 text-slate-400">${i + 1}</td>
             <td class="p-2.5 border-b border-slate-800">
-              <span class="font-bold text-white block">${escapeHtml(rec.jenis)}</span>
+              <span class="font-bold text-white block">${escapeHtml(rec.jenis)} ${syncTag}</span>
               <span class="text-[10px] text-slate-400">${escapeHtml(rec.tanggal)} (${escapeHtml(rec.shift)})</span>
             </td>
             <td class="p-2.5 border-b border-slate-800 text-slate-200 font-medium">${escapeHtml(locText || "-")}</td>
             <td class="p-2.5 border-b border-slate-800 text-slate-300">
               ${escapeHtml(rec.namaPelapor)} <span class="font-mono text-[10px] text-slate-400">(${escapeHtml(rec.sn)})</span>
             </td>
-            <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-semibold">${escapeHtml(resolveSectionHeadLabel(rec.snSh))}</td>
             <td class="p-2.5 border-b border-slate-800 text-center font-black text-amber-300">${escapeHtml(rec.nilai)}</td>
             <td class="p-2.5 border-b border-slate-800 text-slate-300 max-w-[200px] truncate">${escapeHtml(rec.catatan || "-")}</td>
+            <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(resolveSectionHeadLabel(rec.snSh))}</td>
             <td class="p-2.5 border-b border-slate-800 text-center">${renderShApprovalBadge(rec.status)}</td>
           </tr>
         `;
@@ -3092,20 +3271,28 @@
       });
     }
 
-    function refreshDashboardData(kind) {
-      const targetDate = kind === "fatigue"
-        ? (document.getElementById("dashFatigueDate").value || TODAY_STR)
-        : (document.getElementById("dashInspRosterDate").value || TODAY_STR);
-      fetchAllLiveData(targetDate.slice(0, 7), true);
+    async function refreshDashboardData(kind) {
+      if (isAppOnline()) {
+        await fetchAllFromServer(getActiveMonth(), false);
+      } else {
+        const timeStr = new Date().toTimeString().slice(0, 8);
+        if (kind === "fatigue") {
+          document.getElementById("sfLastSyncLabel").textContent = `Offline: ${timeStr}`;
+          renderFatigueDashboard();
+        } else {
+          document.getElementById("irLastSyncLabel").textContent = `Offline: ${timeStr}`;
+          renderInspRosterDashboard();
+        }
+        showToast("Mode Offline — menampilkan data tersimpan di HP");
+      }
     }
 
     // =========================================================================
-    // 6. DETAIL VIEW & APPROVAL SECTION HEAD (KOLOM TTD LATAR PUTIH)
+    // 7. DETAIL VIEW & APPROVAL SECTION HEAD
     // =========================================================================
     function renderInspectionDetailView(container, rec, onBack) {
       const canShDecide = activeUser && activeUser.role === "SH" && rec.status === "Pending SH";
       const shLabel = resolveSectionHeadLabel(rec.snSh);
-      const locationFieldLabel = rec.templateKey === "front" ? "Front / Excavator" : "Lokasi";
 
       container.innerHTML = `
         <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
@@ -3123,7 +3310,7 @@
           <div>
             <h3 class="text-base font-black text-white">${escapeHtml(rec.jenis)} • <span class="font-mono text-xs text-amber-300">${escapeHtml(rec.uid)}</span></h3>
             <p class="text-xs text-slate-400">
-              ${locationFieldLabel}: <b class="text-slate-200">${escapeHtml(rec.area || "-")}</b> • Tanggal: <b class="text-slate-200">${escapeHtml(rec.tanggal)}</b> (Shift ${escapeHtml(rec.shift)})
+              Lokasi/Front: <b class="text-slate-200">${escapeHtml(rec.area || "-")}</b> • Tanggal: <b class="text-slate-200">${escapeHtml(rec.tanggal)}</b> (Shift ${escapeHtml(rec.shift)})
             </p>
           </div>
 
@@ -3133,7 +3320,7 @@
               <b class="text-white">${escapeHtml(rec.namaPelapor)} (${escapeHtml(rec.sn)})</b>
             </div>
             <div>
-              <span class="block text-[10px] font-bold text-slate-400 uppercase">Section Head (Approval)</span>
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">SH (Approve)</span>
               <b class="text-cyan-300">${escapeHtml(shLabel)}</b>
             </div>
             <div>
@@ -3176,17 +3363,17 @@
                    <img src="${rec.fotoUrl}" alt="Foto Bukti" class="rounded-xl border border-slate-700 max-h-48 w-full object-cover">
                  </div>`
               : `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
-                   📷 ${rec.fotoId ? "Memuat foto dari Drive..." : "Bukti foto inspeksi tercatat pada laporan"}
+                   📷 ${rec.fotoId ? "Memuat foto bukti dari Google Drive..." : "Bukti foto inspeksi tercatat pada laporan"}
                  </div>`}
             ${rec.ttdUrl
               ? `<div>
                    <span class="insp-label">Tanda Tangan</span>
                    <div class="bg-white rounded-xl border border-slate-300 p-2 flex items-center justify-center">
-                     <img src="${rec.ttdUrl}" alt="Tanda Tangan" class="max-h-44 w-full object-contain bg-white">
+                     <img src="${rec.ttdUrl}" alt="Tanda Tangan" class="max-h-44 object-contain">
                    </div>
                  </div>`
-              : `<div class="bg-white border border-slate-300 rounded-xl p-3 text-xs font-semibold text-slate-700">
-                   ✍️ ${rec.ttdId ? "Memuat TTD dari Drive..." : "Tanda tangan digital tercatat pada laporan"}
+              : `<div class="bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-700 font-semibold flex items-center justify-center">
+                   ✍️ ${rec.ttdId ? "Memuat tanda tangan dari Google Drive..." : "Tanda tangan digital tercatat pada laporan"}
                  </div>`}
           </div>
 
@@ -3215,34 +3402,33 @@
         </div>
       `;
 
-      if (!rec.fotoUrl && (rec.fotoId || rec.ttdId) && isAppOnline()) {
+      document.getElementById("detailBackBtn").onclick = onBack;
+
+      if ((!rec.fotoUrl || !rec.ttdUrl) && (rec.fotoId || rec.ttdId) && isAppOnline()) {
         fetch(GAS_URL, {
           method: "POST",
           body: JSON.stringify({ action: "foto", id: activeUser.sn, data: { uid: rec.uid } })
         })
           .then(r => r.json())
           .then(res => {
-            if (res && res.ok && Array.isArray(res.images) && res.images.length) {
+            if (res && res.ok && Array.isArray(res.images) && res.images.length > 0) {
+              const fotoSrc = rec.fotoId ? res.images[0] : "";
+              const ttdSrc = rec.ttdId ? (rec.fotoId ? res.images[1] : res.images[0]) : "";
+              if (fotoSrc) rec.fotoUrl = fotoSrc;
+              if (ttdSrc) rec.ttdUrl = ttdSrc;
+              writeState("inspection_list", inspectionList);
+
               const mediaHost = document.getElementById("detailMediaHost");
-              if (!mediaHost) return;
-              mediaHost.innerHTML = res.images.map((src, idx) => idx === 0
-                ? `<div>
-                     <span class="insp-label">Foto Bukti</span>
-                     <img src="${src}" alt="Foto Bukti" class="rounded-xl border border-slate-700 max-h-48 w-full object-contain bg-slate-950">
-                   </div>`
-                : `<div>
-                     <span class="insp-label">Tanda Tangan</span>
-                     <div class="bg-white rounded-xl border border-slate-300 p-2 flex items-center justify-center">
-                       <img src="${src}" alt="Tanda Tangan" class="max-h-44 w-full object-contain bg-white">
-                     </div>
-                   </div>`
-              ).join("");
+              if (mediaHost) {
+                mediaHost.innerHTML = `
+                  ${rec.fotoUrl ? `<div><span class="insp-label">Foto Bukti</span><img src="${rec.fotoUrl}" alt="Foto Bukti" class="rounded-xl border border-slate-700 max-h-48 w-full object-cover"></div>` : ""}
+                  ${rec.ttdUrl ? `<div><span class="insp-label">Tanda Tangan</span><div class="bg-white rounded-xl border border-slate-300 p-2 flex items-center justify-center"><img src="${rec.ttdUrl}" alt="Tanda Tangan" class="max-h-44 object-contain"></div></div>` : ""}
+                `;
+              }
             }
           })
           .catch(() => {});
       }
-
-      document.getElementById("detailBackBtn").onclick = onBack;
 
       container.querySelectorAll("[data-sh-decide]").forEach(btn => {
         btn.onclick = async () => {
@@ -3250,12 +3436,20 @@
           const comment = (document.getElementById("shDecisionComment")?.value || "").trim();
           const nowResp = new Date().toLocaleString("id-ID");
 
+          showLoadingStatus(
+            `Menyimpan Keputusan ${statusDecision}...`,
+            "Memperbarui status approval Section Head di Spreadsheet...",
+            65,
+            "loading"
+          );
+
+          inspectionList = inspectionList.map(item => item.uid === rec.uid
+            ? { ...item, status: statusDecision, komentarSh: comment, waktuResponSh: nowResp }
+            : item
+          );
+          writeState("inspection_list", inspectionList);
+
           if (isAppOnline()) {
-            inspectionList = inspectionList.map(item => item.uid === rec.uid
-              ? { ...item, status: statusDecision, komentarSh: comment, waktuResponSh: nowResp }
-              : item
-            );
-            writeState("inspection_list", inspectionList);
             try {
               await fetch(GAS_URL, {
                 method: "POST",
@@ -3264,23 +3458,46 @@
                   id: activeUser.sn,
                   data: { uid: rec.uid, status: statusDecision, komentar: comment }
                 })
-              }).catch(() => {});
-            } catch (_) {}
-            showToast(`✅ Laporan ${rec.uid} diperbarui menjadi ${statusDecision}`);
+              });
+              showLoadingStatus(
+                `Laporan ${statusDecision}!`,
+                "Status persetujuan SH telah tersimpan di Spreadsheet.",
+                100,
+                "success"
+              );
+            } catch (_) {
+              await enqueueOfflineAction({
+                kind: "inspeksi_approve",
+                payload: { uid: rec.uid, status: statusDecision, komentar: comment, waktuResponSh: nowResp }
+              });
+              showLoadingStatus(
+                "Tersimpan di Antrean Offline HP",
+                "Persetujuan akan otomatis disinkronkan saat koneksi stabil.",
+                100,
+                "offline"
+              );
+            }
           } else {
-            enqueueOfflineAction({
+            await enqueueOfflineAction({
               kind: "inspeksi_approve",
               payload: { uid: rec.uid, status: statusDecision, komentar: comment, waktuResponSh: nowResp }
             });
-            showToast("📦 Offline: Keputusan approval SH masuk antrean HP");
+            showLoadingStatus(
+              "Keputusan Tersimpan Offline",
+              "Akan otomatis terkirim saat kembali ONLINE.",
+              100,
+              "offline"
+            );
           }
+
+          hideLoadingStatus(1100);
           onBack();
         };
       });
     }
 
     // =========================================================================
-    // 7. LEAD OF MINE PORTAL & SECTION HEAD PORTAL
+    // 8. LEAD OF MINE PORTAL & SECTION HEAD PORTAL
     // =========================================================================
     function setLeadReportFilter(mode) {
       leadReportFilter = mode;
@@ -3298,7 +3515,7 @@
       const host = document.getElementById("leadReportListHost");
       if (!host) return;
 
-      const mine = inspectionList.filter(r => String(r.sn || "").toUpperCase() === activeUser.sn.toUpperCase());
+      const mine = inspectionList.filter(r => normalizeSn(r.sn) === normalizeSn(activeUser.sn));
       document.getElementById("leadStatTotal").textContent = mine.length;
       document.getElementById("leadStatPending").textContent = mine.filter(r => r.status === "Pending SH").length;
       document.getElementById("leadStatApproved").textContent = mine.filter(r => r.status === "Approved").length;
@@ -3336,7 +3553,7 @@
             ${renderShApprovalBadge(r.status)}
           </div>
           <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
-            <span>Dibuat: <b class="text-slate-200">${escapeHtml(r.tanggal)}</b> (Shift ${escapeHtml(r.shift)}) • SH Approval: <b class="text-cyan-300">${escapeHtml(resolveSectionHeadLabel(r.snSh))}</b></span>
+            <span>Dibuat: <b class="text-slate-200">${escapeHtml(r.tanggal)}</b> (Shift ${escapeHtml(r.shift)}) • SH (Approve): <b class="text-cyan-300">${escapeHtml(resolveSectionHeadLabel(r.snSh))}</b></span>
             <span>Nilai: <b class="text-amber-300 text-xs">${escapeHtml(r.nilai)}</b></span>
           </div>
           ${r.komentarSh
@@ -3352,20 +3569,11 @@
       });
     }
 
-    function onShPortalFilterChange() {
-      const fDate = document.getElementById("shPortalDate").value || TODAY_STR;
-      const targetMonth = fDate.slice(0, 7);
-      renderShPortal();
-      if (isAppOnline() && targetMonth && targetMonth !== loadedFatigueMonth) {
-        fetchAllLiveData(targetMonth, false);
-      }
-    }
-
     function renderShPortal(detailUid = null) {
       if (!activeUser || activeUser.role !== "SH") return;
 
-      const fDate = normalizeDateYMD(document.getElementById("shPortalDate").value) || TODAY_STR;
-      const fShift = normalizeShiftCode(document.getElementById("shPortalShift").value) || "DS";
+      const fDate = document.getElementById("shPortalDate").value || TODAY_STR;
+      const fShift = document.getElementById("shPortalShift").value || "DS";
 
       const sfRows = fatigueRoster.filter(r =>
         normalizeDateYMD(r.date) === fDate &&
@@ -3379,7 +3587,7 @@
         tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada data Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
       } else {
         sfRows.forEach(r => {
-          const isDone = String(r.status || "").toUpperCase() === "SUDAH";
+          const isDone = r.status === "SUDAH";
           if (isDone) sudah++;
 
           const badge = isDone
@@ -3432,15 +3640,8 @@
         }
       }
 
-      // Prioritaskan laporan yang ditujukan ke SH yang sedang login, diikuti laporan lainnya
-      const mySn = activeUser.sn.toUpperCase();
-      const sortedAll = [...inspectionList].sort((a, b) => {
-        const aScore = (a.status === "Pending SH" ? 2 : 0) + (String(a.snSh || "").toUpperCase() === mySn ? 1 : 0);
-        const bScore = (b.status === "Pending SH" ? 2 : 0) + (String(b.snSh || "").toUpperCase() === mySn ? 1 : 0);
-        return bScore - aScore;
-      });
-
-      if (sortedAll.length === 0) {
+      const ordered = [...pending, ...inspectionList.filter(r => r.status !== "Pending SH")];
+      if (ordered.length === 0) {
         host.innerHTML = `<p class="text-xs text-slate-400">Belum ada laporan inspeksi.</p>`;
         return;
       }
@@ -3453,12 +3654,12 @@
                 <th class="p-2.5 border-b border-slate-700">PELAPOR</th>
                 <th class="p-2.5 border-b border-slate-700">INSPEKSI &amp; LOKASI</th>
                 <th class="p-2.5 border-b border-slate-700 text-center">NILAI</th>
-                <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
+                <th class="p-2.5 border-b border-slate-700">SH (APPROVE)</th>
                 <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
               </tr>
             </thead>
             <tbody>
-              ${sortedAll.map(r => `
+              ${ordered.map(r => `
                 <tr
                   data-sh-uid="${escapeHtml(r.uid)}"
                   class="border-b border-slate-800 hover:bg-slate-800/60 transition cursor-pointer"
@@ -3487,68 +3688,100 @@
     }
 
     // =========================================================================
-    // 8. OFFLINE QUEUE SYNC & BOOTSTRAP
+    // 9. OFFLINE QUEUE AUTO-SYNC (SANDI FATIGUE + INSPEKSI FCI/DCI/URCI)
     // =========================================================================
     async function syncOfflineQueue() {
       if (!isAppOnline()) {
         showToast("Masih dalam mode OFFLINE.");
         return;
       }
-      if (offlineQueueList.length === 0) return;
+      if (isSyncingOffline) return;
+      if (offlineQueueList.length === 0) {
+        updateOfflineQueueUI();
+        return;
+      }
 
-      for (const item of offlineQueueList) {
+      isSyncingOffline = true;
+      const snapshot = [...offlineQueueList];
+      let successCount = 0;
+
+      showLoadingStatus(
+        "Menyinkronkan Antrean Offline...",
+        `Mengirim ${snapshot.length} data tersimpan (Sandi Fatigue / Inspeksi) ke server...`,
+        45,
+        "loading"
+      );
+
+      for (let i = 0; i < snapshot.length; i++) {
+        const item = snapshot[i];
         try {
           if (item.kind === "fatigue") {
-            applyFatigueEntryToState(item.payload);
-            await fetch(GAS_URL, { method: "POST", body: JSON.stringify(item.payload) });
-          } else if (item.kind === "inspeksi_submit") {
-            saveInspectionRecord(item.payload);
-            await fetch(GAS_URL, {
+            const res = await fetch(GAS_URL, {
               method: "POST",
-              body: JSON.stringify({ action: "submit", id: item.payload.sn, data: item.payload })
+              body: JSON.stringify(item.payload)
             });
-          } else if (item.kind === "inspeksi_approve") {
-            inspectionList = inspectionList.map(r => r.uid === item.payload.uid
-              ? {
-                  ...r,
-                  status: item.payload.status,
-                  komentarSh: item.payload.komentar || "",
-                  waktuResponSh: item.payload.waktuResponSh || new Date().toLocaleString("id-ID")
-                }
-              : r
-            );
-            writeState("inspection_list", inspectionList);
-            await fetch(GAS_URL, {
+            const json = await res.json();
+            if (json && json.fileUrl) item.payload.fileUrl = json.fileUrl;
+            applyFatigueEntryToState(item.payload, true);
+            await removeQueueItemByQid(item.qid, 0);
+            successCount++;
+          } else if (item.kind === "inspeksi_submit") {
+            const res = await fetch(GAS_URL, {
               method: "POST",
               body: JSON.stringify({
-                action: "approve",
-                id: activeUser?.sn || "SH",
+                action: "submit",
+                id: item.payload.sn || (activeUser && activeUser.sn) || "LEAD",
                 data: item.payload
               })
             });
+            const json = await res.json();
+            if (json && json.ok === false) throw new Error(json.error || "Sync gagal");
+            const cleanRec = { ...item.payload };
+            delete cleanRec._localPending;
+            saveInspectionRecord(cleanRec, true);
+            await removeQueueItemByQid(item.qid, 0);
+            successCount++;
+          } else if (item.kind === "inspeksi_approve") {
+            const res = await fetch(GAS_URL, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "approve",
+                id: (activeUser && activeUser.sn) || "SH",
+                data: item.payload
+              })
+            });
+            const json = await res.json();
+            if (json && json.ok === false) throw new Error(json.error || "Sync approval gagal");
+            await removeQueueItemByQid(item.qid, 0);
+            successCount++;
           }
-        } catch (_) {}
+        } catch (_) {
+          // Biarkan item yang gagal tetap di antrean untuk percobaan berikutnya
+        }
       }
 
-      offlineQueueList = [];
-      writeState("offline_queue_list", []);
-      updateOfflineQueueUI();
-
-      if (idbHandle) {
-        try {
-          const tx = idbHandle.transaction("queue", "readwrite");
-          tx.objectStore("queue").clear();
-        } catch (_) {}
+      isSyncingOffline = false;
+      if (successCount > 0) {
+        showLoadingStatus(
+          "Sinkronisasi Offline Selesai!",
+          `${successCount} data berhasil terkirim ke Google Drive & Spreadsheet.`,
+          100,
+          "success"
+        );
+        hideLoadingStatus(1300);
+        await fetchAllFromServer(getActiveMonth(), true);
+      } else {
+        hideLoadingStatus(0);
+        showToast("⚠️ Sebagian antrean belum terkirim, akan dicoba ulang otomatis");
       }
 
-      switchMainTab(currentTab);
-      showToast("✅ Antrean offline berhasil dikirim ke Spreadsheet!");
+      refreshVisibleViews();
     }
 
     window.addEventListener("online", () => {
       syncNetworkBadges();
       if (simOnline) {
-        syncOfflineQueue().then(() => fetchAllLiveData(getActiveMonthFilter(), false));
+        syncOfflineQueue().then(() => fetchAllFromServer(getActiveMonth(), true));
       }
     });
     window.addEventListener("offline", syncNetworkBadges);
@@ -3557,18 +3790,22 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    initIndexedDb();
-    populateLoginDatalist();
-    syncNetworkBadges();
-    updateOfflineQueueUI();
+    initIndexedDb().then(() => {
+      populateLoginDatalist();
+      syncNetworkBadges();
+      updateOfflineQueueUI();
 
-    if (activeUser && activeUser.sn) {
-      const inp = document.getElementById("loginSnInput");
-      if (inp) inp.value = activeUser.sn;
-      activateUserSession(activeUser.sn);
-    } else {
-      fetchAllLiveData(TODAY_STR.slice(0, 7), false);
-    }
+      if (activeUser && activeUser.sn) {
+        const inp = document.getElementById("loginSnInput");
+        if (inp) inp.value = activeUser.sn;
+        activateUserSession(activeUser.sn);
+        if (isAppOnline() && offlineQueueList.length > 0) {
+          syncOfflineQueue();
+        }
+      } else if (isAppOnline()) {
+        fetchAllFromServer(TODAY_STR.slice(0, 7), true);
+      }
+    });
   </script>
 </body>
 </html>
