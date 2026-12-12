@@ -995,28 +995,40 @@
     };
     const TODAY_STR = getLocalDateStr();
 
+    function normalizeDateYMD(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+      const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      return "";
+    }
+
+    function normalizeShiftCode(raw) {
+      const s = String(raw || "").trim().toUpperCase();
+      if (s === "DS" || s === "WD" || s.endsWith("/DS") || s.endsWith("/WD")) return "DS";
+      if (s === "NS" || s === "WN" || s.endsWith("/NS") || s.endsWith("/WN")) return "NS";
+      return s;
+    }
+
     const DEFAULT_EXCAVATOR_OPTIONS = [
-      "EX 1200 - Pit Utara Front 01",
-      "EX 2500 - Pit Selatan Front 02",
-      "CAT 390 - Pit Tengah Front 03",
-      "CAT 6015 - Pit Timur Front 04",
-      "CAT 6030 - Pit Barat Front 05"
+      "CE5207",
+      "CE5241",
+      "CE5249",
+      "CE4274",
+      "SECTION SIMPANG MACAN - FRONT"
     ];
 
     const DEFAULT_ROAD_OPTIONS = [
+      "SECTION SIMPANG MACAN - DISPOSAL ULIN",
       "Hauling Road KM 0-2 (Pit to CPP)",
-      "Hauling Road KM 2-5 (Tanjakan Utama)",
-      "Akses Pit Utara - Simpang Lampu",
-      "Akses Disposal Barat - Dumping Point",
-      "Jalan Tambang Sektor Timur"
+      "Hauling Road KM 2-5 (Tanjakan Utama)"
     ];
 
     const DEFAULT_AREA_OPTIONS = [
-      "Disposal Barat - Dumping Area",
-      "Disposal Timur - Crest 03",
-      "Disposal Selatan - Crest 01",
-      "Pit DBA Utara - Front 01",
-      "Pit DBA Selatan - Front 02"
+      "DISPOSAL ULIN",
+      "SECTION SIMPANG MACAN - DISPOSAL ULIN"
     ];
 
     const LOADER_A = "CAT 390, EX 1200";
@@ -1542,6 +1554,17 @@
     // =========================================================================
     // SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT (doGet)
     // =========================================================================
+    function applyMasterFromPayload(mObj) {
+      if (!mObj) return;
+      inspMasterData = {
+        area: Array.isArray(mObj.area) && mObj.area.length ? mObj.area : DEFAULT_AREA_OPTIONS,
+        excavator: Array.isArray(mObj.excavator) && mObj.excavator.length ? mObj.excavator : DEFAULT_EXCAVATOR_OPTIONS,
+        jalan: Array.isArray(mObj.jalan) && mObj.jalan.length ? mObj.jalan : DEFAULT_ROAD_OPTIONS,
+        sh: Array.isArray(mObj.sh) ? mObj.sh : []
+      };
+      writeState("insp_master_data", inspMasterData);
+    }
+
     async function fetchAllLiveData(targetMonth = null, notify = false) {
       if (!isAppOnline() || isSyncingNow) return;
       const monthParam = (targetMonth || getActiveMonthFilter() || TODAY_STR.slice(0, 7)).slice(0, 7);
@@ -1565,6 +1588,10 @@
             masterKaryawan = fatigueRes.karyawan;
             writeState("master_karyawan", masterKaryawan);
           }
+          if (Array.isArray(fatigueRes.users) && fatigueRes.users.length) {
+            usersDirectory = fatigueRes.users;
+            writeState("users_directory", usersDirectory);
+          }
           if (Array.isArray(fatigueRes.roster)) {
             const fetchedMonth = fatigueRes.month || monthParam;
             const otherMonths = fatigueRoster.filter(r => !String(r.date || "").startsWith(fetchedMonth));
@@ -1573,15 +1600,7 @@
             writeState("fatigue_roster", fatigueRoster);
             writeState("loaded_fatigue_month", loadedFatigueMonth);
           }
-          if (fatigueRes.master) {
-            inspMasterData = {
-              area: Array.isArray(fatigueRes.master.area) && fatigueRes.master.area.length ? fatigueRes.master.area : DEFAULT_AREA_OPTIONS,
-              excavator: Array.isArray(fatigueRes.master.excavator) && fatigueRes.master.excavator.length ? fatigueRes.master.excavator : DEFAULT_EXCAVATOR_OPTIONS,
-              jalan: Array.isArray(fatigueRes.master.jalan) && fatigueRes.master.jalan.length ? fatigueRes.master.jalan : DEFAULT_ROAD_OPTIONS,
-              sh: Array.isArray(fatigueRes.master.sh) ? fatigueRes.master.sh : []
-            };
-            writeState("insp_master_data", inspMasterData);
-          }
+          if (fatigueRes.master) applyMasterFromPayload(fatigueRes.master);
           if (Array.isArray(fatigueRes.inspeksi)) {
             inspectionList = fatigueRes.inspeksi;
             writeState("inspection_list", inspectionList);
@@ -1593,19 +1612,11 @@
         }
 
         if (syncAllRes && syncAllRes.ok) {
-          if (Array.isArray(syncAllRes.users)) {
+          if (Array.isArray(syncAllRes.users) && syncAllRes.users.length) {
             usersDirectory = syncAllRes.users;
             writeState("users_directory", usersDirectory);
           }
-          if (syncAllRes.master) {
-            inspMasterData = {
-              area: Array.isArray(syncAllRes.master.area) && syncAllRes.master.area.length ? syncAllRes.master.area : DEFAULT_AREA_OPTIONS,
-              excavator: Array.isArray(syncAllRes.master.excavator) && syncAllRes.master.excavator.length ? syncAllRes.master.excavator : DEFAULT_EXCAVATOR_OPTIONS,
-              jalan: Array.isArray(syncAllRes.master.jalan) && syncAllRes.master.jalan.length ? syncAllRes.master.jalan : DEFAULT_ROAD_OPTIONS,
-              sh: Array.isArray(syncAllRes.master.sh) ? syncAllRes.master.sh : []
-            };
-            writeState("insp_master_data", inspMasterData);
-          }
+          if (syncAllRes.master) applyMasterFromPayload(syncAllRes.master);
           if (Array.isArray(syncAllRes.inspeksi) && syncAllRes.inspeksi.length) {
             inspectionList = syncAllRes.inspeksi;
             writeState("inspection_list", inspectionList);
@@ -1627,7 +1638,9 @@
           autoFillFatigueNames("pengawas");
         }
 
-        if (currentTab === "dash") {
+        if (currentTab === "input" && document.getElementById("inputModuleSelect")?.value === "inspeksi") {
+          renderInspectionForm();
+        } else if (currentTab === "dash") {
           switchDashModule();
         } else if (currentTab === "lead_portal") {
           renderLeadReportsPortal();
@@ -1684,10 +1697,23 @@
       return Array.from(map.values());
     }
 
+    function getActiveSectionHeads() {
+      const map = new Map();
+      (inspMasterData.sh || []).forEach(s => {
+        const id = String(s.id || "").trim().toUpperCase();
+        if (id) map.set(id, { id, nama: String(s.nama || id).trim() });
+      });
+      getCombinedPersonnelList().filter(p => p.role === "SH").forEach(p => {
+        if (!map.has(p.sn)) map.set(p.sn, { id: p.sn, nama: p.nama });
+      });
+      return Array.from(map.values());
+    }
+
     function isSectionHeadSn(snRaw) {
       const clean = String(snRaw || "").trim().toUpperCase();
       if (!clean) return false;
       if (clean.startsWith("SH")) return true;
+      if (getActiveSectionHeads().some(s => s.id === clean)) return true;
       const person = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
       return Boolean(person && person.role === "SH");
     }
@@ -1706,6 +1732,10 @@
       if (!clean) return null;
       const found = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
       if (found) return { ...found };
+      const shFound = getActiveSectionHeads().find(s => s.id === clean);
+      if (shFound) {
+        return { sn: shFound.id, nama: shFound.nama, role: "SH", jabatan: "Section Head • CK DBA" };
+      }
       if (clean.startsWith("SH")) {
         return { sn: clean, nama: `Section Head ${clean}`, role: "SH", jabatan: "Section Head • CK DBA" };
       }
@@ -2066,8 +2096,8 @@
       let matched = false;
       fatigueRoster = fatigueRoster.map(row => {
         if (
-          row.date === entry.date &&
-          row.shift === entry.shift &&
+          normalizeDateYMD(row.date) === normalizeDateYMD(entry.date) &&
+          normalizeShiftCode(row.shift) === normalizeShiftCode(entry.shift) &&
           String(row.snPengawas || "").toUpperCase() === String(entry.snPengawas || "").toUpperCase()
         ) {
           matched = true;
@@ -2087,8 +2117,8 @@
 
       if (!matched) {
         fatigueRoster.unshift({
-          date: entry.date,
-          shift: entry.shift,
+          date: normalizeDateYMD(entry.date) || entry.date,
+          shift: normalizeShiftCode(entry.shift) || entry.shift,
           snPengawas: entry.snPengawas,
           namaPengawas: entry.namaPengawas,
           idUnit: entry.idUnit,
@@ -2109,8 +2139,8 @@
         return;
       }
 
-      const dateVal = document.getElementById("dateInput").value || TODAY_STR;
-      const shiftVal = document.getElementById("shiftInput").value || "DS";
+      const dateVal = normalizeDateYMD(document.getElementById("dateInput").value) || TODAY_STR;
+      const shiftVal = normalizeShiftCode(document.getElementById("shiftInput").value) || "DS";
       const snPengawas = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
       const pengawasPerson = lookupPersonnelBySn(snPengawas);
 
@@ -2193,13 +2223,16 @@
     }
 
     function renderFatigueDashboard() {
-      const fDate = document.getElementById("dashFatigueDate").value || TODAY_STR;
-      const fShift = document.getElementById("dashFatigueShift").value || "DS";
+      const fDate = normalizeDateYMD(document.getElementById("dashFatigueDate").value) || TODAY_STR;
+      const fShift = normalizeShiftCode(document.getElementById("dashFatigueShift").value) || "DS";
       const tbody = document.getElementById("sfDashTableBody");
       if (!tbody) return;
       tbody.innerHTML = "";
 
-      const rows = fatigueRoster.filter(r => r.date === fDate && r.shift === fShift);
+      const rows = fatigueRoster.filter(r =>
+        normalizeDateYMD(r.date) === fDate &&
+        normalizeShiftCode(r.shift) === fShift
+      );
       let sudah = 0;
 
       if (rows.length === 0) {
@@ -2209,7 +2242,7 @@
         tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">${hint}</td></tr>`;
       } else {
         rows.forEach((row, idx) => {
-          const isDone = row.status === "SUDAH";
+          const isDone = String(row.status || "").toUpperCase() === "SUDAH";
           if (isDone) sudah++;
 
           const badge = isDone
@@ -2249,7 +2282,6 @@
     // =========================================================================
     function renderUniformParameterCards(items, suffixLabel = "") {
       return items.map((entry, idx) => {
-        // Mendukung format [compName, desc5To1] maupun [compTitle, fieldLabel, desc5To1]
         const title = entry.length === 3 ? entry[1] : `${entry[0]}${suffixLabel ? " " + suffixLabel : ""}`;
         const desc5To1 = entry.length === 3 ? entry[2] : entry[1];
 
@@ -2283,9 +2315,7 @@
 
       const allPersonnel = getCombinedPersonnelList();
       const leadAndShOptions = allPersonnel.filter(p => p.role === "LEAD" || p.role === "SH");
-      const shCandidates = inspMasterData.sh && inspMasterData.sh.length
-        ? inspMasterData.sh
-        : allPersonnel.filter(p => p.role === "SH").map(s => ({ id: s.sn, nama: s.nama }));
+      const shCandidates = getActiveSectionHeads();
 
       const areaOptions = inspMasterData.area && inspMasterData.area.length ? inspMasterData.area : DEFAULT_AREA_OPTIONS;
       const excavatorOptions = inspMasterData.excavator && inspMasterData.excavator.length
@@ -2760,7 +2790,7 @@
       };
 
       document.getElementById("inspSubmitBtn").onclick = async () => {
-        const shSn = (document.getElementById("inspShTarget").value || "").trim();
+        const shSn = (document.getElementById("inspShTarget").value || "").trim().toUpperCase();
         const notes = (document.getElementById("inspNotes").value || "").trim();
         const avgRaw = (document.getElementById("inspAvgScore").value || "0.00").replace(",", ".");
 
@@ -2853,7 +2883,7 @@
           showToast("📦 Offline: Inspeksi masuk antrean HP");
         }
 
-        document.getElementById("dashInspRosterDate").value = dtStr.slice(0, 10) || TODAY_STR;
+        document.getElementById("dashInspRosterDate").value = normalizeDateYMD(dtStr) || TODAY_STR;
         document.getElementById("dashInspRosterShift").value = shiftStr;
         document.getElementById("dashInspCategoryFilter").value = selectedInspTemplate;
         document.getElementById("dashModuleSelect").value = "inspeksi";
@@ -2869,10 +2899,10 @@
         return;
       }
 
-      const tgl = String(record.tanggal || TODAY_STR).slice(0, 10);
+      const tgl = normalizeDateYMD(record.tanggal) || TODAY_STR;
       let found = false;
       inspRosterList = inspRosterList.map(r => {
-        if (r.tgl === tgl && r.shift === record.shift && String(r.sn || "").toUpperCase() === String(record.sn || "").toUpperCase()) {
+        if (normalizeDateYMD(r.tgl) === tgl && normalizeShiftCode(r.shift) === normalizeShiftCode(record.shift) && String(r.sn || "").toUpperCase() === String(record.sn || "").toUpperCase()) {
           found = true;
           return { ...r, done: true };
         }
@@ -2881,7 +2911,7 @@
       if (!found) {
         inspRosterList.unshift({
           tgl,
-          shift: record.shift,
+          shift: normalizeShiftCode(record.shift) || record.shift,
           sn: record.sn,
           nama: record.namaPelapor,
           role: record.rolePelapor,
@@ -2896,8 +2926,11 @@
     // =========================================================================
     function resolveSectionHeadLabel(snSh) {
       if (!snSh) return "-";
-      const p = lookupPersonnelBySn(snSh);
-      return p ? `${p.nama} (${p.sn})` : String(snSh);
+      const clean = String(snSh).trim().toUpperCase();
+      const shItem = getActiveSectionHeads().find(s => s.id === clean);
+      if (shItem) return `${shItem.nama} (${shItem.id})`;
+      const p = lookupPersonnelBySn(clean);
+      return p ? `${p.nama} (${p.sn})` : clean;
     }
 
     function renderShApprovalBadge(status) {
@@ -2911,16 +2944,16 @@
     }
 
     function renderInspRosterDashboard(selectedDetailUid = null) {
-      const fDate = document.getElementById("dashInspRosterDate").value || TODAY_STR;
-      const fShift = document.getElementById("dashInspRosterShift").value || "DS";
+      const fDate = normalizeDateYMD(document.getElementById("dashInspRosterDate").value) || TODAY_STR;
+      const fShift = normalizeShiftCode(document.getElementById("dashInspRosterShift").value) || "DS";
       const fCat = document.getElementById("dashInspCategoryFilter").value || "ALL";
 
       const rosterTbody = document.getElementById("irDashTableBody");
       rosterTbody.innerHTML = "";
 
       const rRows = inspRosterList.filter(r =>
-        r.tgl === fDate &&
-        r.shift === fShift &&
+        normalizeDateYMD(r.tgl) === fDate &&
+        normalizeShiftCode(r.shift) === fShift &&
         String(r.role || "").toUpperCase() !== "SH" &&
         !isSectionHeadSn(r.sn)
       );
@@ -2939,8 +2972,8 @@
 
           const matchingRec = inspectionList.find(rec =>
             String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
-            String(rec.tanggal || "").startsWith(row.tgl) &&
-            String(rec.shift || "").toUpperCase() === String(row.shift || "").toUpperCase() &&
+            normalizeDateYMD(rec.tanggal) === normalizeDateYMD(row.tgl) &&
+            normalizeShiftCode(rec.shift) === normalizeShiftCode(row.shift) &&
             (fCat === "ALL" || rec.templateKey === fCat)
           ) || inspectionList.find(rec =>
             String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
@@ -2993,8 +3026,8 @@
       );
 
       const matchingResults = nonShInspections.filter(rec => {
-        const dateMatch = !fDate || String(rec.tanggal || "").startsWith(fDate);
-        const shiftMatch = !fShift || String(rec.shift || "").toUpperCase() === fShift;
+        const dateMatch = !fDate || normalizeDateYMD(rec.tanggal) === fDate;
+        const shiftMatch = !fShift || normalizeShiftCode(rec.shift) === fShift;
         const catMatch = fCat === "ALL" || rec.templateKey === fCat;
         return dateMatch && shiftMatch && catMatch;
       });
@@ -3331,10 +3364,13 @@
     function renderShPortal(detailUid = null) {
       if (!activeUser || activeUser.role !== "SH") return;
 
-      const fDate = document.getElementById("shPortalDate").value || TODAY_STR;
-      const fShift = document.getElementById("shPortalShift").value || "DS";
+      const fDate = normalizeDateYMD(document.getElementById("shPortalDate").value) || TODAY_STR;
+      const fShift = normalizeShiftCode(document.getElementById("shPortalShift").value) || "DS";
 
-      const sfRows = fatigueRoster.filter(r => r.date === fDate && r.shift === fShift);
+      const sfRows = fatigueRoster.filter(r =>
+        normalizeDateYMD(r.date) === fDate &&
+        normalizeShiftCode(r.shift) === fShift
+      );
       let sudah = 0;
       const tbody = document.getElementById("shSfTableBody");
       tbody.innerHTML = "";
@@ -3343,7 +3379,7 @@
         tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada data Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
       } else {
         sfRows.forEach(r => {
-          const isDone = r.status === "SUDAH";
+          const isDone = String(r.status || "").toUpperCase() === "SUDAH";
           if (isDone) sudah++;
 
           const badge = isDone
@@ -3396,8 +3432,15 @@
         }
       }
 
-      const ordered = [...pending, ...inspectionList.filter(r => r.status !== "Pending SH")];
-      if (ordered.length === 0) {
+      // Prioritaskan laporan yang ditujukan ke SH yang sedang login, diikuti laporan lainnya
+      const mySn = activeUser.sn.toUpperCase();
+      const sortedAll = [...inspectionList].sort((a, b) => {
+        const aScore = (a.status === "Pending SH" ? 2 : 0) + (String(a.snSh || "").toUpperCase() === mySn ? 1 : 0);
+        const bScore = (b.status === "Pending SH" ? 2 : 0) + (String(b.snSh || "").toUpperCase() === mySn ? 1 : 0);
+        return bScore - aScore;
+      });
+
+      if (sortedAll.length === 0) {
         host.innerHTML = `<p class="text-xs text-slate-400">Belum ada laporan inspeksi.</p>`;
         return;
       }
@@ -3415,7 +3458,7 @@
               </tr>
             </thead>
             <tbody>
-              ${ordered.map(r => `
+              ${sortedAll.map(r => `
                 <tr
                   data-sh-uid="${escapeHtml(r.uid)}"
                   class="border-b border-slate-800 hover:bg-slate-800/60 transition cursor-pointer"
