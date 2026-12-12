@@ -3,742 +3,3340 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sandi Fatigue - Manpower CK DBA</title>
+  <title>Sandi Fatigue Call &amp; Inspeksi - Manpower CK DBA - 2026</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .table-container { max-height: 450px; overflow-y: auto; }
-    thead th { position: sticky; top: 0; z-index: 10; background-color: #1e293b; color: #f8fafc; }
-    body { background-color: #0f172a; color: #e2e8f0; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .table-container {
+      max-height: 430px;
+      overflow: auto;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #1e293b;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .insp-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 0.375rem;
+    }
+
+    .insp-control {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 0.625rem 0.75rem;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .insp-control:focus {
+      outline: none;
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
+    }
+
+    .insp-control[readonly] {
+      background-color: #080d1a;
+      border-color: #1e293b;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .score-btn {
+      padding: 0.55rem 0.25rem;
+      border-radius: 0.65rem;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #e2e8f0;
+      font-weight: 800;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .score-btn:hover {
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+
+    .score-btn.active {
+      background-color: #f59e0b;
+      border-color: #fbbf24;
+      color: #090d16;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
+
+    .criteria-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #090e1a;
+      border-radius: 0.65rem;
+      overflow: hidden;
+    }
+
+    .criteria-table td {
+      border: 1px solid #1e293b;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.75rem;
+      vertical-align: top;
+      color: #cbd5e1;
+    }
+
+    .signature-canvas {
+      width: 100%;
+      height: 170px;
+      background-color: #f8fafc;
+      border: 2px solid #334155;
+      border-radius: 0.75rem;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
   </style>
 </head>
-<body class="font-sans pb-12 flex flex-col min-h-screen">
+<body class="pb-12 flex flex-col min-h-screen">
 
-  <!-- Header & Branding Tambang -->
-  <header class="bg-slate-900 border-b border-slate-800 text-white p-4 shadow-xl sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto flex justify-between items-center">
+  <!-- =====================================================================
+       1. LANDING PAGE LOGIN SN TANPA PASSWORD (#loginLanding)
+       ===================================================================== -->
+  <section id="loginLanding" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+    <div class="max-w-4xl w-full mx-auto flex flex-wrap justify-between items-center gap-3 pt-1">
       <div class="flex items-center gap-3">
-        <!-- Logo Cipta Kridatama -->
-        <div class="bg-white p-1.5 rounded-lg shadow-inner flex items-center justify-center">
-          <img src="https://www.ciptakridatama.co.id/file/site/logo-color.png" alt="Logo Cipta Kridatama" class="h-7 w-auto object-contain" />
+        <div class="bg-white p-1.5 rounded-xl shadow-md flex items-center justify-center">
+          <img
+            src="https://www.ciptakridatama.co.id/file/site/logo-color.png"
+            alt="Logo PT Cipta Kridatama"
+            class="h-7 w-auto object-contain"
+            onerror="this.src='https://placehold.co/120x32/ffffff/0f172a?text=CK+DBA'"
+          />
         </div>
         <div>
-          <h1 class="font-black tracking-wider text-sm sm:text-base text-amber-400">SANDI FATIGUE CALL</h1>
-          <p class="text-[10px] sm:text-xs text-slate-400 uppercase tracking-widest font-semibold">Monitoring Kesiapan Operasional</p>
+          <span class="block text-xs font-extrabold tracking-widest text-amber-400 uppercase">
+            PT Cipta Kridatama • Site DBA
+          </span>
+          <span class="block text-[11px] text-slate-400 font-medium">
+            Manpower CK DBA - 2026
+          </span>
         </div>
       </div>
-      <div id="netBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow">
+
+      <button
+        type="button"
+        id="loginNetBadge"
+        onclick="toggleSimNetwork()"
+        title="Klik untuk simulasi Online / Offline"
+        class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
+      >
         ONLINE
-      </div>
-    </div>
-  </header>
-
-  <!-- Konten Utama -->
-  <main class="max-w-4xl mx-auto mt-4 px-4 flex-grow w-full">
-    
-    <!-- Navigasi Tab -->
-    <div class="flex bg-slate-800/90 border border-slate-700 rounded-xl shadow-lg p-1.5 mb-4">
-      <button onclick="switchTab('form')" id="tabFormBtn" class="flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition">
-        📝 Input Sandi Fatigue
-      </button>
-      <button onclick="switchTab('dash')" id="tabDashBtn" class="flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition">
-        📊 Dashboard Roster
       </button>
     </div>
 
-    <!-- Banner Antrean Offline -->
-    <div id="offlineQueueBox" class="hidden bg-amber-500/10 border-l-4 border-amber-500 text-amber-200 p-3 mb-4 rounded-xl shadow backdrop-blur flex justify-between items-center text-xs sm:text-sm">
-      <div>
-        <p class="font-bold">Ada <span id="queueCount" class="text-amber-400">0</span> data tersimpan secara Offline</p>
-        <p class="text-[11px] text-slate-300">Akan otomatis terkirim saat sinyal kembali stabil.</p>
-      </div>
-      <button onclick="syncOfflineData()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-black shadow">
-        Kirim Sekarang
-      </button>
-    </div>
+    <div class="max-w-xl w-full mx-auto my-8">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- TAB 1: FORM INPUT & VOICE -->
-    <div id="viewForm" class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl shadow-xl space-y-4 backdrop-blur">
-      
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">TANGGAL</label>
-          <input type="date" id="dateInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500" required />
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold mb-4">
+          <span>⚡</span> Masuk Menggunakan SN Tanpa Password
         </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+          Sandi Fatigue Call &amp; <span class="text-amber-400">Inspeksi</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+          Masukkan <b class="text-slate-200">SN / ID Kerja</b> Anda tanpa password. Sesi berlaku otomatis di seluruh tab &amp; modul. Peran <b class="text-rose-300">OPERATOR</b> tidak diperkenankan mengisi Sandi Fatigue Call maupun Inspeksi.
+        </p>
+
+        <form onsubmit="handleSnLogin(event)" class="mt-6 space-y-4">
+          <div>
+            <label for="loginSnInput" class="block text-[11px] font-extrabold text-amber-400 uppercase tracking-wider mb-1.5">
+              Nomor SN / ID Kerja
+            </label>
+            <input
+              type="text"
+              id="loginSnInput"
+              list="loginSnDatalist"
+              autocomplete="off"
+              placeholder="Ketik atau pilih SN (contoh: 11001602, SH001)..."
+              oninput="updateLoginPreview()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
+              required
+            />
+            <datalist id="loginSnDatalist"></datalist>
+          </div>
+
+          <div
+            id="loginIdentityCard"
+            class="hidden bg-slate-950/90 border border-slate-700 rounded-xl p-3.5 space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p id="previewSnText" class="text-[11px] font-mono text-amber-300 font-bold">-</p>
+                <p id="previewNameText" class="text-sm font-extrabold text-white">-</p>
+                <p id="previewJabatanText" class="text-[11px] text-slate-400">-</p>
+              </div>
+              <span
+                id="previewRoleBadge"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0"
+              >
+                LEAD
+              </span>
+            </div>
+            <p id="previewRestrictionNote" class="hidden text-[11px] text-rose-300 font-semibold bg-rose-950/50 border border-rose-700/50 rounded-lg px-2.5 py-1.5">
+              ⚠️ Peran OPERATOR dibatasi: tidak dapat mengisi Sandi Fatigue Call maupun Inspeksi.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl shadow-lg shadow-amber-500/20 text-sm tracking-wider uppercase transition cursor-pointer"
+          >
+            Masuk ke Aplikasi →
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-800/90">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 text-center">
+            Akses Uji Cepat (1 Klik)
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="quickSnLogin('11001602')"
+              class="bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 rounded-xl p-3 text-left transition cursor-pointer group"
+            >
+              <span class="block text-[10px] font-extrabold text-amber-400 uppercase">Lead of Mine (LEAD)</span>
+              <span class="block text-xs font-bold text-white truncate group-hover:text-amber-200">Fikri Mustabidin</span>
+              <span class="block text-[10px] font-mono text-slate-400">SN: 11001602</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="quickSnLogin('SH001')"
+              class="bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/60 rounded-xl p-3 text-left transition cursor-pointer group"
+            >
+              <span class="block text-[10px] font-extrabold text-emerald-400 uppercase">Section Head (SH)</span>
+              <span class="block text-xs font-bold text-white truncate group-hover:text-emerald-200">Budi Santoso</span>
+              <span class="block text-[10px] font-mono text-slate-400">SN: SH001</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 font-semibold tracking-wider pb-2">
+      Manpower CK DBA - 2026
+    </p>
+  </section>
+
+  <!-- =====================================================================
+       2. APLIKASI UTAMA (SETELAH LOGIN SN)
+       ===================================================================== -->
+  <div id="mainAppShell" class="hidden flex-col min-h-screen">
+    <header class="bg-slate-900 border-b border-slate-800 text-white p-3.5 sm:p-4 shadow-xl sticky top-0 z-20 backdrop-blur">
+      <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-3">
+          <div class="bg-white p-1.5 rounded-lg shadow-inner flex items-center justify-center shrink-0">
+            <img
+              src="https://www.ciptakridatama.co.id/file/site/logo-color.png"
+              alt="Logo Cipta Kridatama"
+              class="h-7 w-auto object-contain"
+              onerror="this.src='https://placehold.co/120x32/ffffff/0f172a?text=CK+DBA'"
+            />
+          </div>
+          <div>
+            <h1 class="font-black tracking-wider text-xs sm:text-base text-amber-400">SANDI FATIGUE CALL &amp; INSPEKSI</h1>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <span id="headerUserLabel" class="text-xs font-bold text-slate-200">-</span>
+              <span id="headerRoleBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                LEAD
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="netBadge"
+            onclick="toggleSimNetwork()"
+            title="Klik untuk simulasi Online / Offline"
+            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
+          >
+            ONLINE
+          </button>
+          <button
+            type="button"
+            onclick="logoutToLanding()"
+            class="bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-600/60 text-slate-200 hover:text-rose-200 px-3 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer"
+          >
+            Ganti SN
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto mt-4 px-4 flex-grow w-full space-y-4">
+
+      <!-- Banner Antrean Offline -->
+      <div
+        id="offlineQueueBox"
+        class="hidden bg-amber-500/10 border-l-4 border-amber-500 text-amber-200 p-3 rounded-xl shadow flex justify-between items-center gap-3 text-xs sm:text-sm"
+      >
         <div>
-          <label class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">SHIFT</label>
-          <select id="shiftInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
-            <option value="DS">DS (Day Shift)</option>
-            <option value="NS">NS (Night Shift)</option>
+          <p class="font-bold">Ada <span id="queueCount" class="text-amber-400">0</span> data tersimpan secara Offline</p>
+          <p class="text-[11px] text-slate-300">Klik Kirim Sekarang atau ubah ke ONLINE untuk sinkronisasi otomatis.</p>
+        </div>
+        <button
+          type="button"
+          onclick="syncOfflineQueue()"
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-black shadow shrink-0 cursor-pointer"
+        >
+          Kirim Sekarang
+        </button>
+      </div>
+
+      <!-- Navigasi Tab Utama -->
+      <div class="flex flex-wrap bg-slate-800/90 border border-slate-700 rounded-xl shadow-lg p-1.5 gap-1.5">
+        <button
+          type="button"
+          onclick="switchMainTab('input')"
+          id="tabInputBtn"
+          class="flex-1 min-w-[120px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition cursor-pointer"
+        >
+          📝 Input Data
+        </button>
+        <button
+          type="button"
+          onclick="switchMainTab('dash')"
+          id="tabDashBtn"
+          class="flex-1 min-w-[120px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer"
+        >
+          📊 Dashboard
+        </button>
+        <button
+          type="button"
+          onclick="switchMainTab('lead_portal')"
+          id="tabLeadBtn"
+          class="hidden flex-1 min-w-[140px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer"
+        >
+          📁 Laporan &amp; Approval SH
+        </button>
+        <button
+          type="button"
+          onclick="switchMainTab('sh_portal')"
+          id="tabShBtn"
+          class="hidden flex-1 min-w-[140px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer"
+        >
+          🛡️ Portal Section Head
+        </button>
+      </div>
+
+      <!-- =================================================================
+           TAB 1: INPUT TERPADU (#viewInput)
+           ================================================================= -->
+      <section id="viewInput" class="space-y-4">
+        <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl">
+          <label for="inputModuleSelect" class="block text-[11px] font-extrabold text-amber-400 uppercase tracking-wider mb-1.5">
+            Pilih Modul Input
+          </label>
+          <select
+            id="inputModuleSelect"
+            onchange="switchInputModule()"
+            class="w-full bg-slate-900 border border-amber-500/50 rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+          >
+            <option value="sandi_fatigue">🎙️ Form Input Sandi Fatigue Call (Pengawas / LEAD / SH)</option>
+            <option value="inspeksi">🛠️ Form Inspeksi Lapangan — FCI / DCI / URCI (LEAD &amp; SH)</option>
           </select>
         </div>
-      </div>
 
-      <!-- Data Pengawas -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/50">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">SN PENGAWAS</label>
-          <input type="text" id="snPengawas" list="listPengawas" placeholder="Ketik SN / Pilih..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500" oninput="autoFillNama('pengawas')" />
-          <datalist id="listPengawas"></datalist>
+        <!-- Peringatan jika SN adalah OPERATOR -->
+        <div
+          id="operatorRestrictedBanner"
+          class="hidden bg-rose-950/60 border border-rose-700/70 text-rose-200 p-4 rounded-2xl shadow-xl space-y-2"
+        >
+          <p class="text-sm font-black text-rose-300">🚫 Akses Pengisian Dibatasi untuk Peran OPERATOR</p>
+          <p class="text-xs text-rose-100/90 leading-relaxed">
+            Peran <b>OPERATOR</b> telah dihilangkan dari pengisian Sandi Fatigue Call maupun Inspeksi. Pengisian dilakukan oleh <b>Lead of Mine (LEAD)</b> atau <b>Section Head (SH)</b>. Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN Lead of Mine atau Section Head.
+          </p>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">NAMA PENGAWAS</label>
-          <input type="text" id="namaPengawas" readonly class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed" />
-        </div>
-      </div>
 
-      <!-- Data Operator & Unit -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/50">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">ID UNIT</label>
-          <input type="text" id="idUnit" placeholder="Contoh: CO4208" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white uppercase focus:outline-none focus:border-amber-500" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">SN OPERATOR</label>
-          <input type="text" id="snOperator" list="listOperator" placeholder="Ketik SN / Pilih..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500" oninput="autoFillNama('operator')" />
-          <datalist id="listOperator"></datalist>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">NAMA OPERATOR</label>
-          <input type="text" id="namaOperator" readonly class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed" />
-        </div>
-      </div>
+        <!-- Sub-form (a): Sandi Fatigue Call -->
+        <div id="subInputFatigue" class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl shadow-xl space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="dateInput" class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">
+                TANGGAL
+              </label>
+              <input
+                type="date"
+                id="dateInput"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
+                required
+              />
+            </div>
+            <div>
+              <label for="shiftInput" class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">
+                SHIFT
+              </label>
+              <select
+                id="shiftInput"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
+              >
+                <option value="DS">DS (Day Shift)</option>
+                <option value="NS">NS (Night Shift)</option>
+              </select>
+            </div>
+          </div>
 
-      <!-- Validasi Sandi -->
-      <div>
-        <label class="block text-xs font-bold text-slate-200 mb-1.5">Operator/Driver dapat menyebutkan Sandi Fatigue yang sesuai?</label>
-        <div class="flex gap-4 mt-1">
-          <label class="flex items-center gap-2 bg-emerald-950/40 border border-emerald-700/60 px-4 py-2.5 rounded-xl cursor-pointer hover:bg-emerald-900/40 transition">
-            <input type="radio" name="sesuai" value="YA" checked class="accent-emerald-500" /> <span class="font-bold text-emerald-400 text-xs sm:text-sm">YA</span>
-          </label>
-          <label class="flex items-center gap-2 bg-rose-950/40 border border-rose-700/60 px-4 py-2.5 rounded-xl cursor-pointer hover:bg-rose-900/40 transition">
-            <input type="radio" name="sesuai" value="TIDAK" class="accent-rose-500" /> <span class="font-bold text-rose-400 text-xs sm:text-sm">TIDAK</span>
-          </label>
-        </div>
-      </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/50">
+            <div>
+              <label for="snPengawas" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                SN PENGAWAS (LEAD / SH)
+              </label>
+              <input
+                type="text"
+                id="snPengawas"
+                list="listPengawas"
+                placeholder="Ketik SN / Pilih Pengawas..."
+                oninput="autoFillFatigueNames('pengawas')"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+              <datalist id="listPengawas"></datalist>
+            </div>
+            <div>
+              <label for="namaPengawas" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                NAMA PENGAWAS
+              </label>
+              <input
+                type="text"
+                id="namaPengawas"
+                readonly
+                placeholder="Otomatis terisi"
+                class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
+              />
+            </div>
+          </div>
 
-      <!-- Voice Evidence: Rekam Langsung & Tombol Reset -->
-      <div class="border-2 border-dashed border-slate-600 rounded-2xl p-4 bg-slate-900/40">
-        <label class="block text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">EVIDENCE VOICE (REKAM LANGSUNG / UPLOAD FILE MAX 5MB)</label>
-        
-        <div class="flex flex-wrap gap-2.5 mb-3">
-          <button type="button" id="btnRecord" onclick="toggleRecording()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow transition">
-            ● Rekam Suara Langsung
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/50">
+            <div>
+              <label for="idUnit" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                ID UNIT
+              </label>
+              <input
+                type="text"
+                id="idUnit"
+                placeholder="Contoh: CO4208"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white uppercase focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label for="snOperator" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                SN OPERATOR (TARGET CALL)
+              </label>
+              <input
+                type="text"
+                id="snOperator"
+                list="listOperator"
+                placeholder="Ketik SN / Pilih Operator..."
+                oninput="autoFillFatigueNames('operator')"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+              <datalist id="listOperator"></datalist>
+            </div>
+            <div>
+              <label for="namaOperator" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                NAMA OPERATOR
+              </label>
+              <input
+                type="text"
+                id="namaOperator"
+                readonly
+                placeholder="Otomatis terisi"
+                class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-200 mb-1.5">
+              Operator/Driver dapat menyebutkan Sandi Fatigue yang sesuai?
+            </label>
+            <div class="flex flex-wrap gap-4 mt-1">
+              <label class="flex items-center gap-2 bg-emerald-950/40 border border-emerald-700/60 px-4 py-2.5 rounded-xl cursor-pointer hover:bg-emerald-900/40 transition">
+                <input type="radio" name="sesuai" value="YA" checked class="accent-emerald-500" />
+                <span class="font-bold text-emerald-400 text-xs sm:text-sm">YA</span>
+              </label>
+              <label class="flex items-center gap-2 bg-rose-950/40 border border-rose-700/60 px-4 py-2.5 rounded-xl cursor-pointer hover:bg-rose-900/40 transition">
+                <input type="radio" name="sesuai" value="TIDAK" class="accent-rose-500" />
+                <span class="font-bold text-rose-400 text-xs sm:text-sm">TIDAK</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-600 rounded-2xl p-4 bg-slate-900/40">
+            <label class="block text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">
+              EVIDENCE VOICE (REKAM LANGSUNG / UPLOAD FILE MAX 5MB)
+            </label>
+
+            <div class="flex flex-wrap gap-2.5 mb-3">
+              <button
+                type="button"
+                id="btnRecord"
+                onclick="toggleFatigueRecording()"
+                class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow transition cursor-pointer"
+              >
+                ● Rekam Suara Langsung
+              </button>
+
+              <button
+                type="button"
+                id="btnResetAudio"
+                onclick="resetFatigueAudio()"
+                class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+              >
+                🗑️ Hapus / Ulangi
+              </button>
+
+              <label class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow transition flex items-center gap-1.5">
+                📁 Pilih File Audio (MP3/WAV/M4A)
+                <input
+                  type="file"
+                  id="audioFileInput"
+                  accept="audio/*,video/*"
+                  onchange="handleFatigueFileUpload(event)"
+                  class="hidden"
+                />
+              </label>
+            </div>
+
+            <p id="recordStatus" class="text-xs font-medium text-slate-400 mb-2">
+              Belum ada audio dipilih atau direkam.
+            </p>
+            <audio id="audioPreview" controls class="w-full hidden h-10 mt-2 rounded-lg"></audio>
+          </div>
+
+          <button
+            type="button"
+            onclick="submitFatigueForm()"
+            id="btnSubmitFatigue"
+            class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl shadow-lg text-sm tracking-wider uppercase transition cursor-pointer"
+          >
+            KIRIM DATA SANDI FATIGUE
           </button>
-          
-          <button type="button" id="btnResetAudio" onclick="resetAudioRecording()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold shadow transition">
-            🗑️ Hapus / Ulangi
-          </button>
-
-          <label class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow transition flex items-center gap-1.5">
-            📁 Pilih File Audio (MP3/WAV/M4A)
-            <input type="file" id="audioFileInput" accept="audio/*,video/*" class="hidden" onchange="handleFileUpload(event)" />
-          </label>
         </div>
 
-        <p id="recordStatus" class="text-xs font-medium text-slate-400 mb-2">Belum ada audio dipilih atau direkam.</p>
-        <audio id="audioPreview" controls class="w-full hidden h-10 mt-2 rounded-lg"></audio>
-      </div>
+        <!-- Sub-form (b): Form Inspeksi Lapangan (FCI / DCI / URCI) -->
+        <div id="subInputInspeksi" class="hidden bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl shadow-xl">
+          <div id="inspFormHost"></div>
+        </div>
+      </section>
 
-      <button onclick="submitData()" id="btnSubmit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl shadow-lg text-sm tracking-wider uppercase transition">
-        KIRIM DATA SANDI FATIGUE
-      </button>
-    </div>
-
-    <!-- TAB 2: DASHBOARD KONTROL ROSTER -->
-    <div id="viewDash" class="hidden bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4 backdrop-blur">
-      <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
-        <div class="flex gap-2 items-center">
-          <input type="date" id="dashDate" onchange="onDashDateChange()" class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500" />
-          <select id="dashShift" onchange="renderDashboard()" class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500">
-            <option value="DS">DS</option>
-            <option value="NS">NS</option>
+      <!-- =================================================================
+           TAB 2: DASHBOARD TERPADU (#viewDash)
+           ================================================================= -->
+      <section id="viewDash" class="hidden space-y-4">
+        <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl">
+          <label for="dashModuleSelect" class="block text-[11px] font-extrabold text-amber-400 uppercase tracking-wider mb-1.5">
+            Pilih Dashboard Monitoring
+          </label>
+          <select
+            id="dashModuleSelect"
+            onchange="switchDashModule()"
+            class="w-full bg-slate-900 border border-amber-500/50 rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+          >
+            <option value="sandi_fatigue">📊 Dashboard Kepatuhan Sandi Fatigue Call</option>
+            <option value="inspeksi">🛠️ Dashboard Inspeksi &amp; Hasil Inspeksi (FCI / DCI / URCI)</option>
           </select>
         </div>
-        <div class="flex gap-3 text-center text-xs">
-          <div class="bg-slate-950/60 px-2.5 py-1 rounded-lg border border-slate-800"><span class="block text-[10px] text-slate-400">Total</span><b id="statTotal" class="text-sm text-white">0</b></div>
-          <div class="bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-900/60"><span class="block text-[10px] text-emerald-400">Sudah</span><b id="statSudah" class="text-sm text-emerald-400">0</b></div>
-          <div class="bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-900/60"><span class="block text-[10px] text-rose-400">Belum</span><b id="statBelum" class="text-sm text-rose-400">0</b></div>
-          <div class="bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900/60"><span class="block text-[10px] text-amber-400">Persen</span><b id="statPersen" class="text-sm text-amber-400">0%</b></div>
-        </div>
-        <div class="flex flex-col items-end gap-1">
-          <button onclick="fetchMasterAndRoster()" id="btnRefresh" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-xs font-bold shadow transition">↻ Refresh</button>
-          <span id="lastSyncInfo" class="text-[10px] text-slate-400 font-medium">Auto-refresh: 45d</span>
-        </div>
-      </div>
 
-      <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr>
-              <th class="p-2.5 border-b border-slate-700">NO</th>
-              <th class="p-2.5 border-b border-slate-700">SN PENGAWAS</th>
-              <th class="p-2.5 border-b border-slate-700">NAMA PENGAWAS</th>
-              <th class="p-2.5 border-b border-slate-700">ID UNIT</th>
-              <th class="p-2.5 border-b border-slate-700">OPERATOR</th>
-              <th class="p-2.5 border-b border-slate-700 text-center">STATUS</th>
-              <th class="p-2.5 border-b border-slate-700">EVIDENCE</th>
-            </tr>
-          </thead>
-          <tbody id="dashTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
+        <!-- Dashboard (a): Kepatuhan Sandi Fatigue Call -->
+        <div id="subDashFatigue" class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
+            <div class="flex flex-wrap gap-2 items-center">
+              <input
+                type="date"
+                id="dashFatigueDate"
+                onchange="renderFatigueDashboard()"
+                class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
+              />
+              <select
+                id="dashFatigueShift"
+                onchange="renderFatigueDashboard()"
+                class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
+              >
+                <option value="DS">DS</option>
+                <option value="NS">NS</option>
+              </select>
+            </div>
 
-  <!-- Copyright Footer -->
-  <footer class="mt-auto py-6 text-center text-xs text-slate-500 font-semibold tracking-wider">
-    <p>Manpower CK DBA - 2026</p>
-  </footer>
+            <div class="flex flex-wrap gap-2 sm:gap-3 text-center text-xs">
+              <div class="bg-slate-950/70 px-2.5 py-1 rounded-lg border border-slate-800">
+                <span class="block text-[10px] text-slate-400">Total</span>
+                <b id="sfStatTotal" class="text-sm text-white">0</b>
+              </div>
+              <div class="bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-900/60">
+                <span class="block text-[10px] text-emerald-400">Sudah</span>
+                <b id="sfStatSudah" class="text-sm text-emerald-400">0</b>
+              </div>
+              <div class="bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-900/60">
+                <span class="block text-[10px] text-rose-400">Belum</span>
+                <b id="sfStatBelum" class="text-sm text-rose-400">0</b>
+              </div>
+              <div class="bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900/60">
+                <span class="block text-[10px] text-amber-400">Persen</span>
+                <b id="sfStatPersen" class="text-sm text-amber-400">0%</b>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1">
+              <button
+                type="button"
+                onclick="refreshDashboardData('fatigue')"
+                id="btnRefreshFatigue"
+                class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-xs font-bold shadow transition cursor-pointer"
+              >
+                ↻ Refresh
+              </button>
+              <span id="sfLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Roster Harian</span>
+            </div>
+          </div>
+
+          <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr>
+                  <th class="p-2.5 border-b border-slate-700">NO</th>
+                  <th class="p-2.5 border-b border-slate-700">SN PENGAWAS</th>
+                  <th class="p-2.5 border-b border-slate-700">NAMA PENGAWAS</th>
+                  <th class="p-2.5 border-b border-slate-700">ID UNIT</th>
+                  <th class="p-2.5 border-b border-slate-700">OPERATOR</th>
+                  <th class="p-2.5 border-b border-slate-700 text-center">STATUS</th>
+                  <th class="p-2.5 border-b border-slate-700">EVIDENCE</th>
+                </tr>
+              </thead>
+              <tbody id="sfDashTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster + Hasil Inspeksi) -->
+        <div id="subDashInspeksi" class="hidden space-y-4">
+          <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
+              <div class="flex flex-wrap gap-2 items-center">
+                <input
+                  type="date"
+                  id="dashInspRosterDate"
+                  onchange="renderInspRosterDashboard()"
+                  class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
+                />
+                <select
+                  id="dashInspRosterShift"
+                  onchange="renderInspRosterDashboard()"
+                  class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
+                >
+                  <option value="DS">DS</option>
+                  <option value="NS">NS</option>
+                </select>
+                <select
+                  id="dashInspCategoryFilter"
+                  onchange="renderInspRosterDashboard()"
+                  class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
+                >
+                  <option value="ALL">Semua Kategori</option>
+                  <option value="front">Front Loading (FCI)</option>
+                  <option value="disposal">Disposal (DCI)</option>
+                  <option value="urci">Road Index (URCI)</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap gap-2 sm:gap-3 text-center text-xs">
+                <div class="bg-slate-950/70 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <span class="block text-[10px] text-slate-400">Total</span>
+                  <b id="irStatTotal" class="text-sm text-white">0</b>
+                </div>
+                <div class="bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-900/60">
+                  <span class="block text-[10px] text-emerald-400">Sudah</span>
+                  <b id="irStatSudah" class="text-sm text-emerald-400">0</b>
+                </div>
+                <div class="bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-900/60">
+                  <span class="block text-[10px] text-rose-400">Belum</span>
+                  <b id="irStatBelum" class="text-sm text-rose-400">0</b>
+                </div>
+                <div class="bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900/60">
+                  <span class="block text-[10px] text-amber-400">Persen</span>
+                  <b id="irStatPersen" class="text-sm text-amber-400">0%</b>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end gap-1">
+                <button
+                  type="button"
+                  onclick="refreshDashboardData('inspeksi')"
+                  id="btnRefreshInspRoster"
+                  class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-xs font-bold shadow transition cursor-pointer"
+                >
+                  ↻ Refresh
+                </button>
+                <span id="irLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Roster LEAD &amp; SH</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider mb-2">
+                Kepatuhan Roster Inspeksi Harian
+              </h3>
+              <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr>
+                      <th class="p-2.5 border-b border-slate-700">NO</th>
+                      <th class="p-2.5 border-b border-slate-700">SN</th>
+                      <th class="p-2.5 border-b border-slate-700">NAMA</th>
+                      <th class="p-2.5 border-b border-slate-700">PERAN</th>
+                      <th class="p-2.5 border-b border-slate-700 text-center">STATUS INPUT</th>
+                      <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
+                      <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
+                    </tr>
+                  </thead>
+                  <tbody id="irDashTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian Hasil Inspeksi di Dashboard Inspeksi -->
+          <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-2.5">
+              <div>
+                <h3 class="text-sm font-black text-white">📋 Hasil Inspeksi (FCI / DCI / URCI)</h3>
+                <p class="text-[11px] text-slate-400">
+                  Klik baris hasil inspeksi untuk melihat rincian skor tiap parameter, lokasi/jalan/STA, foto, tanda tangan, atau proses approval SH
+                </p>
+              </div>
+              <span id="inspResultsCountPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 border border-slate-700">
+                0 Hasil
+              </span>
+            </div>
+
+            <div id="dashInspDetailHost"></div>
+
+            <div id="dashInspResultsWrapper" class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr>
+                    <th class="p-2.5 border-b border-slate-700">NO</th>
+                    <th class="p-2.5 border-b border-slate-700">KATEGORI</th>
+                    <th class="p-2.5 border-b border-slate-700">LOKASI / JALAN / STA</th>
+                    <th class="p-2.5 border-b border-slate-700">PELAPOR</th>
+                    <th class="p-2.5 border-b border-slate-700 text-center">NILAI</th>
+                    <th class="p-2.5 border-b border-slate-700">CATATAN</th>
+                    <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
+                    <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
+                  </tr>
+                </thead>
+                <tbody id="inspResultsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: LAPORAN & APPROVAL SH KHUSUS LEAD OF MINE (#viewLeadPortal)
+           ================================================================= -->
+      <section id="viewLeadPortal" class="hidden bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700/70 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-amber-400 uppercase tracking-wide">
+              Laporan Inspeksi Lead of Mine &amp; Status Approval SH
+            </h2>
+            <p class="text-xs text-slate-400">
+              Pantau laporan inspeksi yang sudah dibuat beserta persetujuan dan komentar Section Head
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="jumpToInspectionForm()"
+            class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs uppercase shadow cursor-pointer transition"
+          >
+            + Buat Inspeksi Baru
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+          <div class="bg-slate-900 p-3 rounded-xl border border-slate-700/60">
+            <span class="block text-[10px] font-bold text-slate-400 uppercase">Total Dibuat</span>
+            <b id="leadStatTotal" class="text-lg font-black text-white">0</b>
+          </div>
+          <div class="bg-amber-950/30 p-3 rounded-xl border border-amber-800/50">
+            <span class="block text-[10px] font-bold text-amber-400 uppercase">Belum Di-Approve</span>
+            <b id="leadStatPending" class="text-lg font-black text-amber-300">0</b>
+          </div>
+          <div class="bg-emerald-950/30 p-3 rounded-xl border border-emerald-800/50">
+            <span class="block text-[10px] font-bold text-emerald-400 uppercase">Sudah Di-Approve</span>
+            <b id="leadStatApproved" class="text-lg font-black text-emerald-400">0</b>
+          </div>
+          <div class="bg-rose-950/30 p-3 rounded-xl border border-rose-800/50">
+            <span class="block text-[10px] font-bold text-rose-400 uppercase">Ditolak / Rejected</span>
+            <b id="leadStatRejected" class="text-lg font-black text-rose-400">0</b>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="leadFilterAll"
+            onclick="setLeadReportFilter('ALL')"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow cursor-pointer transition"
+          >
+            Semua Laporan
+          </button>
+          <button
+            type="button"
+            id="leadFilterCreated"
+            onclick="setLeadReportFilter('CREATED')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 hover:text-white cursor-pointer transition"
+          >
+            Belum Di-Approve SH
+          </button>
+          <button
+            type="button"
+            id="leadFilterResponded"
+            onclick="setLeadReportFilter('RESPONDED')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 hover:text-white cursor-pointer transition"
+          >
+            Sudah Di-Approve / Respon SH
+          </button>
+        </div>
+
+        <div id="leadReportListHost" class="space-y-3"></div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: PORTAL SECTION HEAD (#viewShPortal)
+           ================================================================= -->
+      <section id="viewShPortal" class="hidden space-y-5">
+        <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-emerald-400 uppercase tracking-wide">
+              Portal Section Head — Laporan Sandi Fatigue &amp; Approval Inspeksi
+            </h2>
+            <p class="text-xs text-slate-400">
+              Tinjauan laporan input Sandi Fatigue dan persetujuan laporan inspeksi (FCI / DCI / URCI)
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="date"
+              id="shPortalDate"
+              onchange="renderShPortal()"
+              class="bg-slate-900 border border-slate-700 text-white text-xs font-bold p-2 rounded-xl focus:outline-none focus:border-emerald-400"
+            />
+            <select
+              id="shPortalShift"
+              onchange="renderShPortal()"
+              class="bg-slate-900 border border-slate-700 text-white text-xs font-bold p-2 rounded-xl focus:outline-none focus:border-emerald-400"
+            >
+              <option value="DS">Shift DS</option>
+              <option value="NS">Shift NS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bagian 1: Laporan Input Sandi Fatigue -->
+        <div class="bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
+            <div>
+              <h3 class="text-sm font-black text-white">1. Laporan Input Sandi Fatigue</h3>
+              <p class="text-[11px] text-slate-400">Rekap kepatuhan input Sandi Fatigue per tanggal &amp; shift</p>
+            </div>
+            <button
+              type="button"
+              onclick="openFatigueDashFromSh()"
+              class="text-xs font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+            >
+              Lihat Dashboard Penuh →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-700/60">
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">Total</span>
+              <b id="shSfTotal" class="text-lg font-black text-white">0</b>
+            </div>
+            <div class="bg-emerald-950/30 p-3 rounded-xl border border-emerald-800/50">
+              <span class="block text-[10px] font-bold text-emerald-400 uppercase">Sudah</span>
+              <b id="shSfSudah" class="text-lg font-black text-emerald-400">0</b>
+            </div>
+            <div class="bg-rose-950/30 p-3 rounded-xl border border-rose-800/50">
+              <span class="block text-[10px] font-bold text-rose-400 uppercase">Belum</span>
+              <b id="shSfBelum" class="text-lg font-black text-rose-400">0</b>
+            </div>
+            <div class="bg-amber-950/30 p-3 rounded-xl border border-amber-800/50">
+              <span class="block text-[10px] font-bold text-amber-400 uppercase">Persen</span>
+              <b id="shSfPersen" class="text-lg font-black text-amber-400">0%</b>
+            </div>
+          </div>
+
+          <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr>
+                  <th class="p-2.5 border-b border-slate-700">PENGAWAS</th>
+                  <th class="p-2.5 border-b border-slate-700">UNIT &amp; OPERATOR</th>
+                  <th class="p-2.5 border-b border-slate-700 text-center">SANDI</th>
+                  <th class="p-2.5 border-b border-slate-700 text-center">STATUS</th>
+                  <th class="p-2.5 border-b border-slate-700">EVIDENCE</th>
+                </tr>
+              </thead>
+              <tbody id="shSfTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bagian 2: Approval & Hasil Inspeksi -->
+        <div class="bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
+            <div>
+              <h3 class="text-sm font-black text-amber-300">2. Approval &amp; Hasil Inspeksi</h3>
+              <p class="text-[11px] text-slate-400">Klik baris laporan untuk melihat skor detail, foto, tanda tangan, lalu Approve atau Reject</p>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
+                Belum Di-Approve: <b id="shInspPendingBadge">0</b>
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40">
+                Sudah Di-Approve: <b id="shInspApprovedBadge">0</b>
+              </span>
+            </div>
+          </div>
+
+          <div id="shInspApprovalHost" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="mt-auto py-6 text-center text-xs text-slate-500 font-semibold tracking-wider">
+      <p>Manpower CK DBA - 2026</p>
+    </footer>
+  </div>
 
   <!-- Toast Notifikasi -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 border border-slate-700 text-white px-5 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold hidden z-50">
-    Berhasil dikirim
+  <div
+    id="toastBanner"
+    class="fixed bottom-6 right-6 max-w-sm bg-slate-900 border border-amber-400/70 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold hidden z-50"
+  >
+    Notifikasi
   </div>
 
   <script>
+    // =========================================================================
+    // KONFIGURASI & DATA SEEDED
+    // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBOpajdZ7MhwxZoJ5e184xHAFGJggeH8hual9nG_aO2jQXU5w0dOP9fMj2HqET55nf/exec";
-    const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // Limit 5 MB
+    const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+    const STORAGE_PREFIX = "ckdba_v20261212_dci_urci_";
 
-    let masterKaryawan = JSON.parse(localStorage.getItem("masterKaryawan") || "[]");
-    let rosterData = JSON.parse(localStorage.getItem("rosterData") || "[]");
-    let loadedMonth = localStorage.getItem("loadedMonth") || "";
-    let optimisticUpdates = JSON.parse(localStorage.getItem("optimisticUpdates") || "{}");
-    let currentAudioBlob = null;
-    let currentFileName = "";
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
+    const getLocalDateStr = () => {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    };
+    const TODAY_STR = getLocalDateStr() || "2026-12-12";
 
-    // Gunakan tanggal lokal agar tidak mundur 1 hari karena UTC
-    const nowLocal = new Date();
-    const today = new Date(nowLocal.getTime() - (nowLocal.getTimezoneOffset() * 60000))
-      .toISOString()
-      .split("T")[0];
-    document.getElementById("dateInput").value = today;
-    document.getElementById("dashDate").value = today;
+    const PERSONNEL_DIRECTORY = [
+      { sn: "11001602", nama: "Fikri Mustabidin", role: "LEAD", jabatan: "Lead of Mine • Pit DBA" },
+      { sn: "11002310", nama: "Baharudin", role: "LEAD", jabatan: "Lead of Mine • Disposal & Hauling" },
+      { sn: "11003491", nama: "Irfandi Wicahyono", role: "LEAD", jabatan: "Lead of Mine • Road & Infras" },
+      { sn: "11004120", nama: "Kusnadi", role: "LEAD", jabatan: "Lead of Mine • Night Shift" },
+      { sn: "SH001", nama: "Budi Santoso", role: "SH", jabatan: "Section Head • Produksi Tambang" },
+      { sn: "SH002", nama: "Hendra Wijaya", role: "SH", jabatan: "Section Head • Mine Engineering" },
+      { sn: "OP001", nama: "Kuswandi", role: "OPERATOR", jabatan: "Operator Unit (Dibatasi untuk Input)" }
+    ];
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    const OPERATOR_LIST = [
+      { sn: "21001051", nama: "Kuswandi" },
+      { sn: "21001089", nama: "Rudi Hartono" },
+      { sn: "21001120", nama: "Eko Prasetyo" },
+      { sn: "21001154", nama: "Suwandi" },
+      { sn: "21001198", nama: "Adhi Maryono" }
+    ];
 
-    window.addEventListener("online", updateOnlineStatus);
-    window.addEventListener("offline", updateOnlineStatus);
+    const ROAD_NAME_OPTIONS = [
+      "Hauling Road KM 0-2 (Pit to CPP)",
+      "Hauling Road KM 2-5 (Tanjakan Utama)",
+      "Akses Pit Utara - Simpang Lampu",
+      "Akses Disposal Barat - Dumping Point",
+      "Jalan Tambang Sektor Timur"
+    ];
 
-    function updateOnlineStatus() {
-      const badge = document.getElementById("netBadge");
-      if (navigator.onLine) {
-        badge.textContent = "ONLINE";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow";
-        syncOfflineData();
-      } else {
-        badge.textContent = "OFFLINE MODE";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shadow";
+    const AREA_OPTIONS = [
+      "Pit DBA Utara - Front 01",
+      "Pit DBA Selatan - Front 02",
+      "Disposal Barat - Dumping Area",
+      "Disposal Timur - Crest 03",
+      "Hauling Road KM 4.5"
+    ];
+
+    const LOADER_A = "CAT 390, EX 1200";
+    const LOADER_B = "EX2500, CAT 6015, CAT 6030";
+    const fmtTinggi = (lbl, a, b) => `${lbl} ${LOADER_A} = ±${a} m; ${LOADER_B} = ±${b} m`;
+    const fmtLebar = (a, b) => `HD 465, OHT 775, OHT 773 = ±${a} m; HD 785, OHT 777 = ±${b} m`;
+
+    const INSPECTION_TEMPLATES = {
+      front: {
+        title: "Front Loading (FCI)",
+        categoryName: "Front Condition Index",
+        items: [
+          ["Tinggi Jenjang", [
+            fmtTinggi("Optimum sesuai alat loading:", "3", "4"),
+            fmtTinggi("Sesuai alat loading:", "3,5", "4,5"),
+            fmtTinggi("Sesuai alat loading:", "2", "3"),
+            fmtTinggi("Di atas standar optimum (deviasi 1 m):", "4", "5"),
+            fmtTinggi("Di bawah standar optimum (deviasi 1,5 m):", "1,5", "2,5")
+          ]],
+          ["Lebar Jenjang", [
+            "Lebih dari lebar standar minimum PPMS",
+            fmtLebar(30, 35),
+            fmtLebar(25, 30),
+            fmtLebar(20, 25),
+            fmtLebar(15, 20)
+          ]],
+          ["Permukaan Front", [
+            "Undulasi 0–7,5 cm, tidak ada tumpahan dan potensi genangan",
+            "Undulasi 7,5–15 cm, tidak ada tumpahan dan potensi genangan",
+            "Undulasi 7,5–15 cm, ada potensi genangan dan tumpahan",
+            "Undulasi >15 cm, tidak ada tumpahan dan potensi genangan",
+            "Undulasi >15 cm, ada potensi genangan dan tumpahan"
+          ]],
+          ["Drainage", [
+            "Tidak ada potensi genangan, drainage terbentuk baik",
+            "Masih ada potensi genangan walau drainage terbentuk",
+            "Potensi genangan dangkal, drainage belum terbentuk baik",
+            "Potensi genangan sedang, drainage belum terbentuk",
+            "Spoil/tumpahan menghambat aliran, drainage tidak baik, potensi genangan"
+          ]],
+          ["Penerangan", [
+            "≥20 lux (Tower/Mega Lamp/Lampu Excavator)",
+            "15 ≤ lux < 20",
+            "10 ≤ lux < 15",
+            "< 10 lux",
+            "Tidak ada pencahayaan"
+          ]],
+          ["Material", [
+            "Cukup 2–3 hari, mudah diloading, digging time ≤11 dtk, sesuai patok dan digging limit",
+            "Cukup 1 hari, mudah diloading, digging time ≤11 dtk, sesuai patok dan digging limit",
+            "Cukup 1 hari, digging time >11 dtk, tanpa patok dan digging limit",
+            "Tidak cukup 1 hari, digging time ≤11 dtk",
+            "Tidak cukup 1 hari, digging time >11 dtk"
+          ]]
+        ]
+      },
+      disposal: {
+        title: "Form DCI (Disposal Condition Index)",
+        categoryName: "Disposal Condition Index",
+        isDci: true,
+        items: [
+          [
+            "Tinggi Bench",
+            "Tinggi Bench DCI*",
+            [
+              "Deviasi tinggi bench aktual dengan tinggi bench desain (0 M' ≤ deviasi ≤ 1 M')",
+              "Deviasi tinggi bench aktual dengan tinggi bench desain (1 M' < deviasi ≤ 2 M')",
+              "Deviasi tinggi bench aktual dengan tinggi bench desain (2 M' < deviasi ≤ 3 M')",
+              "Deviasi tinggi bench aktual dengan tinggi bench desain (3 M' < deviasi ≤ 4 M')",
+              "Deviasi tinggi bench aktual dengan tinggi bench desain (deviasi > 4 M')"
+            ]
+          ],
+          [
+            "Drainage",
+            "Drainase DCI*",
+            [
+              "Tidak ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
+              "Tidak ada potensi genangan, akses dumping point selevel dengan elevasi permukaan disposal",
+              "Ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
+              "Ada potensi genangan, akses dumping point selevel dengan level permukaan disposal",
+              "Ada potensi genangan, akses dumping point lebih rendah dengan level permukaan disposal"
+            ]
+          ],
+          [
+            "Lebar Jalan Disposal",
+            "Lebar Jalan DCI*",
+            [
+              "Lebar akses ≥ lebar jalan standar unit yang lewat (HD465, OHT 773, OHT 775 21 M', HD785, OHT 777 = 24 M'), elevasi akses 0,5 M' lebih tinggi dari elevasi disposal",
+              "Penyempitan lebar akses dari lebar jalan standar 0 - 3 M'",
+              "Penyempitan lebar akses dari lebar jalan standar 3 - 5 M'",
+              "Penyempitan lebar akses dari lebar jalan standar > 5 M'",
+              "Penyempitan lebar akses dari lebar jalan standar > 5 M' (HD465 = 20 M', HD785 = 24 M', HD1500 = 27 M', 730E = 30 M'), elevasi akses memiliki tinggi yang sama dengan elevasi disposal"
+            ]
+          ],
+          [
+            "Permukaan Area Dumping (Surface)",
+            "Permukaan Area DCI*",
+            [
+              "Corrugation / Undulation 0 Cm - 7,5 Cm, tidak ada potensi genangan air",
+              "Corrugation / Undulation 7,5 Cm - 15 Cm, tidak ada potensi genangan air",
+              "Corrugation / Undulation 7,5 cm - 15 Cm, ada potensi genangan air",
+              "Corrugation / Undulation > 15 Cm, tidak ada potensi genangan air",
+              "Corrugation / Undulation > 15 Cm, dan ada potensi genangan air"
+            ]
+          ],
+          [
+            "Jumlah Fleet Dumping",
+            "Jumlah Fleet DCI*",
+            [
+              "Max. 4 fleet dalam satu dumping point dan tidak crowded di area disposal",
+              "Ada 5 fleet dalam satu dumping point meski tidak crowded di area disposal",
+              "Ada 5 fleet dalam satu dumping point dan terjadi crowded di area disposal",
+              "Ada 6 fleet dalam satu dumping point mesti tidak terjadi crowded di area disposal",
+              "Lebih dari 6 fleet dalam satu dumping point dan crowded di area disposal"
+            ]
+          ],
+          [
+            "Safety Berm",
+            "Safety Berm DCI*",
+            [
+              "Dimensi safety berm sesuai standar:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi >25 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi < 25 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²",
+              "Dimensi safety berm, deviasi ≤ 50 cm dari standar disamping:\nOHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
+              "Dimensi safety berm, deviasi ≥ 50 cm dari standar disamping:\nOTH 777/HD785 Tebal Bawah = 2 m², Tebal Atas = 1 m dan Tinggi = 1 m²;\nOHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²"
+            ]
+          ],
+          [
+            "Penerangan",
+            "Penerangan DCI*",
+            [
+              "Cahaya terang, pencahayaan ≥ 20 lux menggunakan Tower Lamp/Mega Tower/Mega Lamp",
+              "Cahaya kurang terang, 15 lux ≤ pencahayaan < 20 lux",
+              "Cahaya kurang terang, 10 lux ≤ pencahayaan < 15 lux",
+              "Cahaya kurang terang, pencahayaan < 10 lux",
+              "Tidak ada pencahayaan"
+            ]
+          ]
+        ]
+      },
+      urci: {
+        title: "Form URCI (Road Index)",
+        categoryName: "Road Condition Index (URCI)",
+        isUrci: true,
+        items: [
+          [
+            "Kondisi Permukaan Jalan",
+            [
+              "Pothole, undulasi, corrugation besar, material lepas",
+              "60% smooth corrugation atau rough surface",
+              "70% smooth corrugation atau rough surface",
+              "80% smooth corrugation atau rough surface",
+              "No Distress/no defect"
+            ]
+          ],
+          [
+            "Super elevasi",
+            [
+              "Tidak terbentuk kemiringan atau arah kemiringan keluar sumbu tikungan",
+              "60% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "70% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "80% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+              "Terbentuk super elevasi dgn arah kemiringan kedalam sumbu tikungan"
+            ]
+          ],
+          [
+            "Bundwall / Safety Berm",
+            [
+              "Tidak terbentuk",
+              "60% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "70% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "80% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+              "Terbentuk / standar (≥ 3/4 diameter ban terbesar)"
+            ]
+          ],
+          [
+            "Rambu",
+            [
+              "Tidak Ada",
+              "60% sepanjang jalan Tidak Lengkap",
+              "70% sepanjang jalan Tidak Lengkap",
+              "80% sepanjang jalan Tidak Lengkap",
+              "Lengkap Tersedia"
+            ]
+          ],
+          [
+            "Crossfall",
+            [
+              "Tidak ada kemiringan atau arah kemiringan tidak sesuai desain",
+              "60% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "70% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "80% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+              "Terbentuk kemiringan dgn arah kemiringan sesuai desain"
+            ]
+          ],
+          [
+            "Sodetan Parit",
+            [
+              "Sodetan tertutup sebagian besar sepanjang parit, jarak antar sodetan >40 m",
+              "60% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "70% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "80% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+              "Sodetan terbuka sepanjang parit, jarak antar sodetan = 25 m"
+            ]
+          ],
+          [
+            "Persimpangan",
+            [
+              "Sepanjang 1000m terdapat >=5 persimpangan, Sudut persimpangan < 60°, terdapat blind spot (tinggi tanggul >1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat 4 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat 3 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat 2 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+              "Sepanjang 1000m terdapat maks <= 1 persimpangan, Sudut persimpangan 70° - 90°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)"
+            ]
+          ],
+          [
+            "Grade Jalan",
+            [
+              "Grade > 8 %",
+              "60% panjang jalan Grade 7% - 8 %",
+              "70% panjang jalan Grade 7% - 8 %",
+              "80% panjang jalan Grade 7% - 8 %",
+              "Grade <= 7%"
+            ]
+          ]
+        ]
       }
-    }
+    };
 
-    function updateLastSyncLabel() {
-      const el = document.getElementById("lastSyncInfo");
-      if (!el) return;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      el.textContent = `Terakhir sync: ${hh}:${mm}:${ss} • Auto 45d`;
-    }
-
-    function applyOptimisticOverlay(list) {
-      const nowMs = Date.now();
-      let changed = false;
-
-      const merged = list.map(item => {
-        const key = `${item.date}_${item.shift}_${item.snPengawas}`;
-        const opt = optimisticUpdates[key];
-        if (!opt) return item;
-
-        // Jika server sudah mencatat SUDAH dengan link valid (atau lebih dari 5 menit), hapus cache optimis
-        if (item.status === "SUDAH" && (item.evidence?.startsWith("http") || nowMs - opt.ts > 300000)) {
-          delete optimisticUpdates[key];
-          changed = true;
-          return item;
-        }
-
-        // Jika server belum selesai menyimpan (masih BELUM), tampilkan data optimis seketika
-        if (item.status !== "SUDAH" && nowMs - opt.ts <= 300000) {
-          return {
-            ...item,
-            idUnit: opt.idUnit || item.idUnit,
-            snOperator: opt.snOperator || item.snOperator,
-            namaOperator: opt.namaOperator || item.namaOperator,
-            sesuai: opt.sesuai || item.sesuai,
-            status: "SUDAH",
-            evidence: opt.evidence || item.evidence
-          };
-        }
-
-        return item;
-      });
-
-      if (changed) {
-        localStorage.setItem("optimisticUpdates", JSON.stringify(optimisticUpdates));
-      }
-      return merged;
-    }
-
-    function applyOptimisticSubmit(payload) {
-      const key = `${payload.date}_${payload.shift}_${payload.snPengawas}`;
-      const evidenceText = payload.audioBase64
-        ? "⏳ Mengunggah audio ke Drive..."
-        : "WAITING EVIDENCE (Kepengawasan Non Network)";
-
-      optimisticUpdates[key] = {
-        idUnit: payload.idUnit,
-        snOperator: payload.snOperator,
-        namaOperator: payload.namaOperator,
-        sesuai: payload.sesuai,
-        status: "SUDAH",
-        evidence: evidenceText,
-        ts: Date.now()
-      };
-      localStorage.setItem("optimisticUpdates", JSON.stringify(optimisticUpdates));
-
-      // Perbarui langsung array rosterData yang sedang tampil
-      let foundInRoster = false;
-      rosterData = rosterData.map(r => {
-        if (r.date === payload.date && r.shift === payload.shift && r.snPengawas === payload.snPengawas) {
-          foundInRoster = true;
-          return {
-            ...r,
-            idUnit: payload.idUnit,
-            snOperator: payload.snOperator,
-            namaOperator: payload.namaOperator,
-            sesuai: payload.sesuai,
-            status: "SUDAH",
-            evidence: evidenceText
-          };
-        }
-        return r;
-      });
-
-      // Jika pengawas belum ada di list bulan tersebut, tambahkan sementara agar langsung terlihat
-      if (!foundInRoster && payload.date.slice(0, 7) === (document.getElementById("dashDate").value || today).slice(0, 7)) {
-        rosterData.push({
-          date: payload.date,
-          shift: payload.shift,
-          snPengawas: payload.snPengawas,
-          namaPengawas: payload.namaPengawas,
-          idUnit: payload.idUnit,
-          snOperator: payload.snOperator,
-          namaOperator: payload.namaOperator,
-          sesuai: payload.sesuai,
+    function createSeedFatigueRoster(dateStr) {
+      return [
+        {
+          date: dateStr,
+          shift: "DS",
+          snPengawas: "11001602",
+          namaPengawas: "Fikri Mustabidin",
+          idUnit: "CO4208",
+          snOperator: "21001051",
+          namaOperator: "Kuswandi",
+          sesuai: "YA",
           status: "SUDAH",
-          evidence: evidenceText
-        });
-      }
-
-      localStorage.setItem("rosterData", JSON.stringify(rosterData));
-
-      // Selaraskan filter dashboard ke tanggal & shift yang baru dikirim dan render instan
-      document.getElementById("dashDate").value = payload.date;
-      document.getElementById("dashShift").value = payload.shift;
-      renderDashboard();
-    }
-
-    function onDashDateChange() {
-      const selectedDate = document.getElementById("dashDate").value || today;
-      const selectedMonth = selectedDate.slice(0, 7);
-      if (selectedMonth !== loadedMonth && navigator.onLine) {
-        fetchMasterAndRoster();
-      } else {
-        renderDashboard();
-      }
-    }
-
-    async function fetchMasterAndRoster() {
-      populateDatalists();
-      rosterData = applyOptimisticOverlay(rosterData);
-      renderDashboard();
-      if (!navigator.onLine) return;
-
-      const btnRefresh = document.getElementById("btnRefresh");
-      if (btnRefresh) btnRefresh.textContent = "↻ Memuat...";
-
-      const selectedDate = document.getElementById("dashDate").value || today;
-
-      try {
-        const res = await fetch(`${GAS_URL}?date=${encodeURIComponent(selectedDate)}`);
-        const json = await res.json();
-        if (json.status === "success") {
-          masterKaryawan = json.karyawan;
-          rosterData = applyOptimisticOverlay(json.roster);
-          loadedMonth = json.month || selectedDate.slice(0, 7);
-          localStorage.setItem("masterKaryawan", JSON.stringify(masterKaryawan));
-          localStorage.setItem("rosterData", JSON.stringify(rosterData));
-          localStorage.setItem("loadedMonth", loadedMonth);
-          populateDatalists();
-          renderDashboard();
-          updateLastSyncLabel();
+          evidence: "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
+        },
+        {
+          date: dateStr,
+          shift: "DS",
+          snPengawas: "11002310",
+          namaPengawas: "Baharudin",
+          idUnit: "",
+          snOperator: "",
+          namaOperator: "",
+          sesuai: "",
+          status: "BELUM",
+          evidence: ""
+        },
+        {
+          date: dateStr,
+          shift: "DS",
+          snPengawas: "11003491",
+          namaPengawas: "Irfandi Wicahyono",
+          idUnit: "EX1205",
+          snOperator: "21001089",
+          namaOperator: "Rudi Hartono",
+          sesuai: "YA",
+          status: "SUDAH",
+          evidence: "WAITING EVIDENCE (Kepengawasan Non Network)"
+        },
+        {
+          date: dateStr,
+          shift: "NS",
+          snPengawas: "11004120",
+          namaPengawas: "Kusnadi",
+          idUnit: "HD785-09",
+          snOperator: "21001120",
+          namaOperator: "Eko Prasetyo",
+          sesuai: "YA",
+          status: "SUDAH",
+          evidence: "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
+        },
+        {
+          date: dateStr,
+          shift: "NS",
+          snPengawas: "11001602",
+          namaPengawas: "Fikri Mustabidin",
+          idUnit: "",
+          snOperator: "",
+          namaOperator: "",
+          sesuai: "",
+          status: "BELUM",
+          evidence: ""
         }
-      } catch (e) {
-        console.log("Menggunakan cache offline");
-      } finally {
-        if (btnRefresh) btnRefresh.textContent = "↻ Refresh";
+      ];
+    }
+
+    function createSeedInspections(dateStr) {
+      return [
+        {
+          uid: "INSP-DCI-20261212-01",
+          templateKey: "disposal",
+          jenis: "Disposal Condition Index",
+          tanggal: `${dateStr} 08:50`,
+          shift: "DS",
+          sn: "11002310",
+          namaPelapor: "Baharudin",
+          rolePelapor: "LEAD",
+          snSh: "SH002",
+          namaJalan: "",
+          sta: null,
+          area: "Disposal Barat - Dumping Area",
+          nilai: "4.29",
+          catatan: "Tinggi bench deviasi <= 1m, akses dumping 0.5m lebih tinggi, 4 fleet aktif tidak crowded, safety berm sesuai standar.",
+          status: "Pending SH",
+          komentarSh: "",
+          waktuResponSh: "",
+          skor: [
+            ["Tinggi Bench", 5],
+            ["Drainage", 5],
+            ["Lebar Jalan Disposal", 4],
+            ["Permukaan Area Dumping (Surface)", 4],
+            ["Jumlah Fleet Dumping", 5],
+            ["Safety Berm", 4],
+            ["Penerangan", 3]
+          ],
+          fotoUrl: "",
+          ttdUrl: ""
+        },
+        {
+          uid: "INSP-URCI-20261212-02",
+          templateKey: "urci",
+          jenis: "Road Condition Index (URCI)",
+          tanggal: `${dateStr} 08:15`,
+          shift: "DS",
+          sn: "11001602",
+          namaPelapor: "Fikri Mustabidin",
+          rolePelapor: "LEAD",
+          snSh: "SH001",
+          namaJalan: "Hauling Road KM 2-5 (Tanjakan Utama)",
+          sta: 350,
+          area: "Hauling Road KM 2-5 (Tanjakan Utama) • STA 350",
+          nilai: "4.13",
+          catatan: "Permukaan jalan baik, bundwall standar, rambu lengkap, grade <= 7%.",
+          status: "Pending SH",
+          komentarSh: "",
+          waktuResponSh: "",
+          skor: [
+            ["Kondisi Permukaan Jalan", 4],
+            ["Super elevasi", 4],
+            ["Bundwall / Safety Berm", 5],
+            ["Rambu", 4],
+            ["Crossfall", 4],
+            ["Sodetan Parit", 4],
+            ["Persimpangan", 4],
+            ["Grade Jalan", 4]
+          ],
+          fotoUrl: "",
+          ttdUrl: ""
+        },
+        {
+          uid: "INSP-FCI-20261212-03",
+          templateKey: "front",
+          jenis: "Front Condition Index",
+          tanggal: `${dateStr} 07:30`,
+          shift: "DS",
+          sn: "11001602",
+          namaPelapor: "Fikri Mustabidin",
+          rolePelapor: "LEAD",
+          snSh: "SH001",
+          namaJalan: "",
+          sta: null,
+          area: "Pit DBA Utara - Front 01",
+          nilai: "4.33",
+          catatan: "Tinggi jenjang sesuai standar loading, lantai front rata.",
+          status: "Approved",
+          komentarSh: "Approved. Lanjutkan monitoring front shift berikutnya.",
+          waktuResponSh: `${dateStr} 08:25`,
+          skor: [
+            ["Tinggi Jenjang", 4],
+            ["Lebar Jenjang", 4],
+            ["Permukaan Front", 5],
+            ["Drainage", 4],
+            ["Penerangan", 5],
+            ["Material", 4]
+          ],
+          fotoUrl: "",
+          ttdUrl: ""
+        }
+      ];
+    }
+
+    function createSeedInspRoster(dateStr) {
+      return [
+        { tgl: dateStr, shift: "DS", sn: "11001602", nama: "Fikri Mustabidin", role: "LEAD", done: true },
+        { tgl: dateStr, shift: "DS", sn: "11002310", nama: "Baharudin", role: "LEAD", done: true },
+        { tgl: dateStr, shift: "DS", sn: "11003491", nama: "Irfandi Wicahyono", role: "LEAD", done: false },
+        { tgl: dateStr, shift: "DS", sn: "SH001", nama: "Budi Santoso", role: "SH", done: true },
+        { tgl: dateStr, shift: "NS", sn: "11004120", nama: "Kusnadi", role: "LEAD", done: false },
+        { tgl: dateStr, shift: "NS", sn: "SH002", nama: "Hendra Wijaya", role: "SH", done: false }
+      ];
+    }
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    function readState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
       }
     }
 
-    function populateDatalists() {
+    function writeState(key, value) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    let activeUser = readState("active_user", null);
+    let simOnline = readState("sim_online", true);
+    let fatigueRoster = readState("fatigue_roster", null) || createSeedFatigueRoster(TODAY_STR);
+    let inspectionList = readState("inspection_list", null) || createSeedInspections(TODAY_STR);
+    let inspRosterList = readState("insp_roster_list", null) || createSeedInspRoster(TODAY_STR);
+    let offlineQueueList = readState("offline_queue_list", []);
+
+    let currentTab = "input";
+    let leadReportFilter = "ALL";
+    let selectedInspTemplate = "disposal";
+    let fatigueAudioBlob = null;
+    let fatigueAudioName = "";
+    let fatigueMediaRecorder = null;
+    let fatigueAudioChunks = [];
+    let isRecordingAudio = false;
+    let idbHandle = null;
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"]/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;"
+      }[ch]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function isAppOnline() {
+      return Boolean(navigator.onLine && simOnline);
+    }
+
+    function syncNetworkBadges() {
+      const online = isAppOnline();
+      const onCls = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition";
+      const offCls = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow cursor-pointer transition";
+      ["loginNetBadge", "netBadge"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = online ? "ONLINE" : "OFFLINE MODE";
+        el.className = online ? onCls : offCls;
+      });
+    }
+
+    function toggleSimNetwork() {
+      simOnline = !simOnline;
+      writeState("sim_online", simOnline);
+      syncNetworkBadges();
+      if (isAppOnline()) {
+        showToast("Mode ONLINE aktif — menyinkronkan antrean...");
+        syncOfflineQueue();
+      } else {
+        showToast("Mode OFFLINE aktif — data disimpan ke antrean lokal");
+      }
+    }
+
+    function initIndexedDb() {
+      if (!("indexedDB" in window)) return;
+      try {
+        const req = indexedDB.open("CkdbaFatigueInsp2026DciUrciDB", 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("queue")) {
+            db.createObjectStore("queue", { keyPath: "qid", autoIncrement: true });
+          }
+        };
+        req.onsuccess = e => { idbHandle = e.target.result; };
+      } catch (_) {}
+    }
+
+    function updateOfflineQueueUI() {
+      const box = document.getElementById("offlineQueueBox");
+      const cnt = document.getElementById("queueCount");
+      if (cnt) cnt.textContent = offlineQueueList.length;
+      if (box) box.classList.toggle("hidden", offlineQueueList.length === 0);
+    }
+
+    function enqueueOfflineAction(actionObj) {
+      offlineQueueList.push(actionObj);
+      writeState("offline_queue_list", offlineQueueList);
+      updateOfflineQueueUI();
+      if (idbHandle) {
+        try {
+          const tx = idbHandle.transaction("queue", "readwrite");
+          tx.objectStore("queue").add(actionObj);
+        } catch (_) {}
+      }
+    }
+
+    // =========================================================================
+    // 1. LOGIN BY SN WITHOUT PASSWORD
+    // =========================================================================
+    function populateLoginDatalist() {
+      const dl = document.getElementById("loginSnDatalist");
+      if (!dl) return;
+      dl.innerHTML = PERSONNEL_DIRECTORY.map(p =>
+        `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
+      ).join("");
+    }
+
+    function lookupPersonnelBySn(snRaw) {
+      const clean = String(snRaw || "").trim().toUpperCase();
+      if (!clean) return null;
+      const found = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === clean);
+      if (found) return { ...found };
+      if (clean.startsWith("SH")) {
+        return { sn: clean, nama: `Section Head ${clean}`, role: "SH", jabatan: "Section Head • CK DBA" };
+      }
+      if (clean.startsWith("OP")) {
+        return { sn: clean, nama: `Operator ${clean}`, role: "OPERATOR", jabatan: "Operator (Dibatasi)" };
+      }
+      return { sn: clean, nama: `Lead ${clean}`, role: "LEAD", jabatan: "Lead of Mine • CK DBA" };
+    }
+
+    function getRoleBadgeStyle(role) {
+      if (role === "SH") {
+        return {
+          label: "SECTION HEAD (SH)",
+          cls: "px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0",
+          hdr: "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+        };
+      }
+      if (role === "OPERATOR") {
+        return {
+          label: "OPERATOR (TERBATAS)",
+          cls: "px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0",
+          hdr: "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40"
+        };
+      }
+      return {
+        label: "LEAD OF MINE (LEAD)",
+        cls: "px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0",
+        hdr: "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40"
+      };
+    }
+
+    function updateLoginPreview() {
+      const inp = document.getElementById("loginSnInput");
+      const card = document.getElementById("loginIdentityCard");
+      const note = document.getElementById("previewRestrictionNote");
+      if (!inp || !card) return;
+
+      const raw = inp.value.trim();
+      if (!raw) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const person = lookupPersonnelBySn(raw);
+      const st = getRoleBadgeStyle(person.role);
+      card.classList.remove("hidden");
+      document.getElementById("previewSnText").textContent = `SN: ${person.sn}`;
+      document.getElementById("previewNameText").textContent = person.nama;
+      document.getElementById("previewJabatanText").textContent = person.jabatan;
+
+      const badge = document.getElementById("previewRoleBadge");
+      badge.textContent = st.label;
+      badge.className = st.cls;
+
+      if (note) {
+        note.classList.toggle("hidden", person.role !== "OPERATOR");
+      }
+    }
+
+    function quickSnLogin(sn) {
+      const inp = document.getElementById("loginSnInput");
+      if (inp) inp.value = sn;
+      updateLoginPreview();
+      activateUserSession(sn);
+    }
+
+    function handleSnLogin(ev) {
+      if (ev) ev.preventDefault();
+      const inp = document.getElementById("loginSnInput");
+      if (!inp || !inp.value.trim()) {
+        showToast("Masukkan SN / ID Kerja terlebih dahulu!");
+        return;
+      }
+      activateUserSession(inp.value.trim());
+    }
+
+    function isOperatorRole() {
+      return Boolean(activeUser && activeUser.role === "OPERATOR");
+    }
+
+    function activateUserSession(snRaw) {
+      const person = lookupPersonnelBySn(snRaw);
+      if (!person) return;
+
+      activeUser = person;
+      writeState("active_user", activeUser);
+
+      document.getElementById("loginLanding").classList.add("hidden");
+      const shell = document.getElementById("mainAppShell");
+      shell.classList.remove("hidden");
+      shell.classList.add("flex");
+
+      const st = getRoleBadgeStyle(activeUser.role);
+      document.getElementById("headerUserLabel").textContent = `${activeUser.nama} (${activeUser.sn})`;
+      const hdrBadge = document.getElementById("headerRoleBadge");
+      hdrBadge.textContent = st.label;
+      hdrBadge.className = st.hdr;
+
+      document.getElementById("tabLeadBtn").classList.toggle("hidden", activeUser.role !== "LEAD");
+      document.getElementById("tabShBtn").classList.toggle("hidden", activeUser.role !== "SH");
+
+      document.getElementById("dateInput").value = TODAY_STR;
+      document.getElementById("dashFatigueDate").value = TODAY_STR;
+      document.getElementById("dashInspRosterDate").value = TODAY_STR;
+      document.getElementById("shPortalDate").value = TODAY_STR;
+
+      populateFatigueDatalists();
+      if (!isOperatorRole()) {
+        document.getElementById("snPengawas").value = activeUser.sn;
+        autoFillFatigueNames("pengawas");
+      } else {
+        document.getElementById("snPengawas").value = "";
+        document.getElementById("namaPengawas").value = "";
+      }
+
+      updateOfflineQueueUI();
+
+      if (activeUser.role === "SH") {
+        switchMainTab("sh_portal");
+      } else {
+        switchMainTab("input");
+      }
+
+      if (isOperatorRole()) {
+        showToast("⚠️ Peran OPERATOR tidak dapat mengisi Sandi Fatigue / Inspeksi");
+      } else {
+        showToast(`Masuk sebagai ${activeUser.nama} (${activeUser.role})`);
+      }
+    }
+
+    function logoutToLanding() {
+      activeUser = null;
+      localStorage.removeItem(STORAGE_PREFIX + "active_user");
+      document.getElementById("mainAppShell").classList.add("hidden");
+      document.getElementById("mainAppShell").classList.remove("flex");
+      document.getElementById("loginLanding").classList.remove("hidden");
+      const inp = document.getElementById("loginSnInput");
+      if (inp) inp.value = "";
+      const card = document.getElementById("loginIdentityCard");
+      if (card) card.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 2. TAB & DROPDOWN NAVIGATION
+    // =========================================================================
+    function switchMainTab(tab) {
+      if (!activeUser) return;
+      if (tab === "lead_portal" && activeUser.role !== "LEAD") tab = "input";
+      if (tab === "sh_portal" && activeUser.role !== "SH") tab = "input";
+
+      currentTab = tab;
+
+      document.getElementById("viewInput").classList.toggle("hidden", tab !== "input");
+      document.getElementById("viewDash").classList.toggle("hidden", tab !== "dash");
+      document.getElementById("viewLeadPortal").classList.toggle("hidden", tab !== "lead_portal");
+      document.getElementById("viewShPortal").classList.toggle("hidden", tab !== "sh_portal");
+
+      const onCls = "flex-1 min-w-[120px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition cursor-pointer";
+      const offCls = "flex-1 min-w-[120px] py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer";
+
+      document.getElementById("tabInputBtn").className = tab === "input" ? onCls : offCls;
+      document.getElementById("tabDashBtn").className = tab === "dash" ? onCls : offCls;
+      document.getElementById("tabLeadBtn").className = tab === "lead_portal" ? onCls : offCls;
+      document.getElementById("tabShBtn").className = tab === "sh_portal" ? onCls : offCls;
+
+      if (tab === "input") {
+        switchInputModule();
+      } else if (tab === "dash") {
+        switchDashModule();
+      } else if (tab === "lead_portal") {
+        renderLeadReportsPortal();
+      } else if (tab === "sh_portal") {
+        renderShPortal();
+      }
+    }
+
+    function switchInputModule() {
+      const sel = document.getElementById("inputModuleSelect");
+      const mode = sel ? sel.value : "sandi_fatigue";
+      const restricted = isOperatorRole();
+
+      document.getElementById("operatorRestrictedBanner").classList.toggle("hidden", !restricted);
+      document.getElementById("subInputFatigue").classList.toggle("hidden", restricted || mode !== "sandi_fatigue");
+      document.getElementById("subInputInspeksi").classList.toggle("hidden", restricted || mode !== "inspeksi");
+
+      if (!restricted && mode === "inspeksi") {
+        renderInspectionForm();
+      }
+    }
+
+    function switchDashModule() {
+      const sel = document.getElementById("dashModuleSelect");
+      const mode = sel ? sel.value : "sandi_fatigue";
+      const isFatigue = mode === "sandi_fatigue";
+
+      document.getElementById("subDashFatigue").classList.toggle("hidden", !isFatigue);
+      document.getElementById("subDashInspeksi").classList.toggle("hidden", isFatigue);
+
+      if (isFatigue) {
+        renderFatigueDashboard();
+      } else {
+        renderInspRosterDashboard();
+      }
+    }
+
+    function jumpToInspectionForm() {
+      if (isOperatorRole()) {
+        showToast("Peran OPERATOR tidak dapat mengisi Inspeksi.");
+        return;
+      }
+      document.getElementById("inputModuleSelect").value = "inspeksi";
+      switchMainTab("input");
+    }
+
+    function openFatigueDashFromSh() {
+      document.getElementById("dashFatigueDate").value = document.getElementById("shPortalDate").value || TODAY_STR;
+      document.getElementById("dashFatigueShift").value = document.getElementById("shPortalShift").value || "DS";
+      document.getElementById("dashModuleSelect").value = "sandi_fatigue";
+      switchMainTab("dash");
+    }
+
+    // =========================================================================
+    // 3. SANDI FATIGUE CALL FORM & DASHBOARD (PENGAWAS / LEAD / SH ONLY)
+    // =========================================================================
+    function populateFatigueDatalists() {
       const dlPengawas = document.getElementById("listPengawas");
       const dlOperator = document.getElementById("listOperator");
-      dlPengawas.innerHTML = "";
-      dlOperator.innerHTML = "";
 
-      const supervisorKeywords = ["PENGAWAS", "SUPERVISOR", "FOREMAN", "LEADER", "SPV"];
-
-      masterKaryawan.forEach(k => {
-        const opt = `<option value="${k.sn}">${k.sn} - ${k.nama}</option>`;
-        const isSupervisor = supervisorKeywords.some(kw => k.jabatan.toUpperCase().includes(kw));
-        
-        if (isSupervisor) {
-          dlPengawas.innerHTML += opt;
-        } else {
-          dlOperator.innerHTML += opt;
-        }
-      });
-    }
-
-    function autoFillNama(role) {
-      const snVal = document.getElementById(role === "pengawas" ? "snPengawas" : "snOperator").value.trim();
-      const found = masterKaryawan.find(k => k.sn === snVal);
-      document.getElementById(role === "pengawas" ? "namaPengawas" : "namaOperator").value = found ? found.nama : "";
-    }
-
-    async function toggleRecording() {
-      const btn = document.getElementById("btnRecord");
-      const status = document.getElementById("recordStatus");
-      const btnReset = document.getElementById("btnResetAudio");
-
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const options = MediaRecorder.isTypeSupported("audio/webm")
-            ? { mimeType: "audio/webm", audioBitsPerSecond: 24000 }
-            : { audioBitsPerSecond: 24000 };
-
-          mediaRecorder = new MediaRecorder(stream, options);
-          audioChunks = [];
-
-          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-          mediaRecorder.onstop = () => {
-            currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            currentFileName = `REC_FATIGUE_${Date.now()}.webm`;
-            showAudioPreview(currentAudioBlob, currentFileName);
-            stream.getTracks().forEach(track => track.stop());
-          };
-
-          mediaRecorder.start();
-          isRecording = true;
-          btn.textContent = "■ Stop Rekam";
-          btn.classList.replace("bg-rose-600", "bg-amber-600");
-          status.textContent = "🔴 Sedang merekam suara Sandi Fatigue...";
-          btnReset.classList.add("hidden");
-
-        } catch (err) {
-          alert("Gagal mengakses mikrofon. Izinkan akses mic di browser HP Anda.");
-        }
-      } else {
-        mediaRecorder.stop();
-        isRecording = false;
-        btn.textContent = "● Rekam Ulang";
-        btn.classList.replace("bg-amber-600", "bg-rose-600");
-        btnReset.classList.remove("hidden");
+      const pengawasOnly = PERSONNEL_DIRECTORY.filter(p => p.role === "LEAD" || p.role === "SH");
+      if (dlPengawas) {
+        dlPengawas.innerHTML = pengawasOnly.map(p =>
+          `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
+        ).join("");
+      }
+      if (dlOperator) {
+        dlOperator.innerHTML = OPERATOR_LIST.map(op =>
+          `<option value="${escapeHtml(op.sn)}">${escapeHtml(op.sn)} - ${escapeHtml(op.nama)}</option>`
+        ).join("");
       }
     }
 
-    function resetAudioRecording() {
-      currentAudioBlob = null;
-      currentFileName = "";
-      audioChunks = [];
-      
-      const preview = document.getElementById("audioPreview");
-      preview.pause();
-      preview.src = "";
-      preview.classList.add("hidden");
+    function autoFillFatigueNames(kind) {
+      if (kind === "pengawas") {
+        const sn = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
+        const found = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === sn && (p.role === "LEAD" || p.role === "SH"));
+        document.getElementById("namaPengawas").value = found ? found.nama : "";
+      } else {
+        const sn = (document.getElementById("snOperator").value || "").trim().toUpperCase();
+        const found = OPERATOR_LIST.find(op => op.sn.toUpperCase() === sn);
+        document.getElementById("namaOperator").value = found ? found.nama : "";
+      }
+    }
+
+    async function toggleFatigueRecording() {
+      if (isOperatorRole()) {
+        showToast("Peran OPERATOR tidak diizinkan mengisi Sandi Fatigue.");
+        return;
+      }
+      const btn = document.getElementById("btnRecord");
+      const resetBtn = document.getElementById("btnResetAudio");
+      const statusEl = document.getElementById("recordStatus");
+
+      if (!isRecordingAudio) {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+            throw new Error("MediaRecorder unavailable");
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const opts = typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported("audio/webm")
+            ? { mimeType: "audio/webm", audioBitsPerSecond: 24000 }
+            : undefined;
+          fatigueMediaRecorder = new MediaRecorder(stream, opts);
+          fatigueAudioChunks = [];
+
+          fatigueMediaRecorder.ondataavailable = ev => {
+            if (ev.data && ev.data.size > 0) fatigueAudioChunks.push(ev.data);
+          };
+          fatigueMediaRecorder.onstop = () => {
+            fatigueAudioBlob = new Blob(fatigueAudioChunks, { type: fatigueMediaRecorder.mimeType || "audio/webm" });
+            fatigueAudioName = `FATIGUE_REC_${Date.now()}.webm`;
+            showFatigueAudioReady(fatigueAudioBlob, fatigueAudioName);
+            stream.getTracks().forEach(t => t.stop());
+          };
+
+          fatigueMediaRecorder.start();
+          isRecordingAudio = true;
+          btn.textContent = "■ Stop Rekam";
+          btn.classList.replace("bg-rose-600", "bg-amber-600");
+          statusEl.textContent = "🔴 Sedang merekam suara Sandi Fatigue...";
+          resetBtn.classList.add("hidden");
+        } catch (_) {
+          fatigueAudioBlob = new Blob(["SIMULATED_VOICE_EVIDENCE_CK_DBA"], { type: "audio/webm" });
+          fatigueAudioName = `SIM_VOICE_${Date.now()}.webm`;
+          showFatigueAudioReady(fatigueAudioBlob, fatigueAudioName);
+          isRecordingAudio = false;
+          btn.textContent = "● Rekam Suara Langsung";
+          btn.classList.replace("bg-amber-600", "bg-rose-600");
+          showToast("Rekaman simulasi disiapkan");
+        }
+      } else {
+        try {
+          if (fatigueMediaRecorder && fatigueMediaRecorder.state !== "inactive") {
+            fatigueMediaRecorder.stop();
+          }
+        } catch (_) {}
+        isRecordingAudio = false;
+        btn.textContent = "● Rekam Ulang";
+        btn.classList.replace("bg-amber-600", "bg-rose-600");
+        resetBtn.classList.remove("hidden");
+      }
+    }
+
+    function resetFatigueAudio() {
+      fatigueAudioBlob = null;
+      fatigueAudioName = "";
+      fatigueAudioChunks = [];
+      isRecordingAudio = false;
+
+      const audioEl = document.getElementById("audioPreview");
+      audioEl.pause();
+      audioEl.removeAttribute("src");
+      audioEl.classList.add("hidden");
 
       document.getElementById("recordStatus").textContent = "Belum ada audio dipilih atau direkam.";
-      document.getElementById("btnRecord").textContent = "● Rekam Suara Langsung";
+      const recBtn = document.getElementById("btnRecord");
+      recBtn.textContent = "● Rekam Suara Langsung";
+      recBtn.classList.remove("bg-amber-600");
+      recBtn.classList.add("bg-rose-600");
+
       document.getElementById("btnResetAudio").classList.add("hidden");
       document.getElementById("audioFileInput").value = "";
     }
 
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
+    function handleFatigueFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-
-      if (file.size > MAX_FILE_SIZE_BYTES) {
-        alert("Ukuran file audio terlalu besar! Maksimal 5 MB.");
+      if (file.size > MAX_AUDIO_BYTES) {
+        showToast("Ukuran file audio melebihi batas 5 MB!");
         event.target.value = "";
         return;
       }
-
-      currentAudioBlob = file;
-      currentFileName = file.name;
-      showAudioPreview(file, file.name);
+      fatigueAudioBlob = file;
+      fatigueAudioName = file.name;
+      showFatigueAudioReady(file, file.name);
     }
 
-    function showAudioPreview(blob, name) {
-      const preview = document.getElementById("audioPreview");
-      preview.src = URL.createObjectURL(blob);
-      preview.classList.remove("hidden");
-      document.getElementById("recordStatus").textContent = `✅ File siap dikirim: ${name} (${(blob.size / 1024 / 1024).toFixed(2)} MB)`;
+    function showFatigueAudioReady(blob, fileName) {
+      const audioEl = document.getElementById("audioPreview");
+      if (blob && blob.size > 40) {
+        audioEl.src = URL.createObjectURL(blob);
+        audioEl.classList.remove("hidden");
+      }
+      document.getElementById("recordStatus").textContent =
+        `✅ Audio siap: ${fileName} (${(blob.size / 1024).toFixed(1)} KB)`;
       document.getElementById("btnResetAudio").classList.remove("hidden");
     }
 
-    function blobToBase64(blob) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result.split(",")[1]);
-        reader.readAsDataURL(blob);
+    function applyFatigueEntryToState(entry) {
+      const evidenceStr = entry.hasAudio
+        ? "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
+        : "WAITING EVIDENCE (Kepengawasan Non Network)";
+
+      let matched = false;
+      fatigueRoster = fatigueRoster.map(row => {
+        if (
+          row.date === entry.date &&
+          row.shift === entry.shift &&
+          row.snPengawas.toUpperCase() === entry.snPengawas.toUpperCase()
+        ) {
+          matched = true;
+          return {
+            ...row,
+            namaPengawas: entry.namaPengawas || row.namaPengawas,
+            idUnit: entry.idUnit,
+            snOperator: entry.snOperator,
+            namaOperator: entry.namaOperator || entry.snOperator,
+            sesuai: entry.sesuai,
+            status: "SUDAH",
+            evidence: evidenceStr
+          };
+        }
+        return row;
       });
+
+      if (!matched) {
+        fatigueRoster.unshift({
+          date: entry.date,
+          shift: entry.shift,
+          snPengawas: entry.snPengawas,
+          namaPengawas: entry.namaPengawas,
+          idUnit: entry.idUnit,
+          snOperator: entry.snOperator,
+          namaOperator: entry.namaOperator || entry.snOperator,
+          sesuai: entry.sesuai,
+          status: "SUDAH",
+          evidence: evidenceStr
+        });
+      }
+
+      writeState("fatigue_roster", fatigueRoster);
     }
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("SandiFatigueDB", 1);
-        req.onupgradeneeded = e => e.target.result.createObjectStore("queue", { keyPath: "id", autoIncrement: true });
-        req.onsuccess = e => resolve(e.target.result);
-        req.onerror = e => reject(e);
-      });
-    }
-
-    async function saveToOfflineQueue(payload) {
-      const db = await openDB();
-      const tx = db.transaction("queue", "readwrite");
-      tx.objectStore("queue").add(payload);
-      updateQueueCount();
-    }
-
-    async function updateQueueCount() {
-      const db = await openDB();
-      const tx = db.transaction("queue", "readonly");
-      const req = tx.objectStore("queue").getAll();
-      req.onsuccess = () => {
-        const count = req.result.length;
-        document.getElementById("queueCount").textContent = count;
-        document.getElementById("offlineQueueBox").classList.toggle("hidden", count === 0);
-      };
-    }
-
-    async function submitData() {
-      const snPengawas = document.getElementById("snPengawas").value.trim();
-      const namaPengawas = document.getElementById("namaPengawas").value.trim();
-      const idUnit = document.getElementById("idUnit").value.trim().toUpperCase();
-      const snOperator = document.getElementById("snOperator").value.trim();
-      const namaOperator = document.getElementById("namaOperator").value.trim();
-
-      if (!snPengawas || !namaPengawas || !idUnit || !snOperator) {
-        alert("Lengkapi SN Pengawas, ID Unit, dan SN Operator!");
+    function submitFatigueForm() {
+      if (isOperatorRole()) {
+        showToast("🚫 Peran OPERATOR tidak dapat mengisi Sandi Fatigue Call!");
         return;
       }
 
-      if (currentAudioBlob && currentAudioBlob.size > MAX_FILE_SIZE_BYTES) {
-        alert("Ukuran file audio melebihi batas 5 MB. Kurangi durasi rekaman.");
+      const dateVal = document.getElementById("dateInput").value || TODAY_STR;
+      const shiftVal = document.getElementById("shiftInput").value || "DS";
+      const snPengawas = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
+      const pengawasPerson = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === snPengawas);
+
+      if (pengawasPerson && pengawasPerson.role === "OPERATOR") {
+        showToast("SN yang dipilih adalah OPERATOR. Pilih SN Pengawas (LEAD / SH)!");
         return;
       }
 
-      const btn = document.getElementById("btnSubmit");
-      btn.disabled = true;
-      btn.textContent = "Memproses...";
+      const namaPengawas = (document.getElementById("namaPengawas").value || "").trim() || (pengawasPerson ? pengawasPerson.nama : snPengawas);
+      const idUnit = (document.getElementById("idUnit").value || "").trim().toUpperCase();
+      const snOperator = (document.getElementById("snOperator").value || "").trim().toUpperCase();
+      const namaOperator = (document.getElementById("namaOperator").value || "").trim() || snOperator;
+      const checkedRadio = document.querySelector('input[name="sesuai"]:checked');
+      const sesuai = checkedRadio ? checkedRadio.value : "YA";
 
-      let audioBase64 = "";
-      let mimeType = "";
-      if (currentAudioBlob) {
-        audioBase64 = await blobToBase64(currentAudioBlob);
-        mimeType = currentAudioBlob.type;
+      if (!snPengawas || !idUnit || !snOperator) {
+        showToast("Lengkapi SN Pengawas, ID Unit, dan SN Operator!");
+        return;
       }
 
       const payload = {
-        date: document.getElementById("dateInput").value,
-        shift: document.getElementById("shiftInput").value,
+        date: dateVal,
+        shift: shiftVal,
         snPengawas,
         namaPengawas,
         idUnit,
         snOperator,
         namaOperator,
-        sesuai: document.querySelector('input[name="sesuai"]:checked').value,
-        audioBase64,
-        mimeType,
-        fileName: currentFileName
+        sesuai,
+        hasAudio: Boolean(fatigueAudioBlob),
+        fileName: fatigueAudioName
       };
 
-      // 1. OPTIMISTIC UI: Langsung perbarui dashboard & reset form seketika
-      applyOptimisticSubmit(payload);
-      resetForm();
-      resetAudioRecording();
-      btn.disabled = false;
-      btn.textContent = "KIRIM DATA SANDI FATIGUE";
-
-      // 2. Kirim ke server di latar belakang
-      if (navigator.onLine) {
-        showToast("Tercatat di Dashboard! Mengirim ke server...");
+      if (isAppOnline()) {
+        applyFatigueEntryToState(payload);
         try {
-          await fetch(GAS_URL, {
+          fetch(GAS_URL, {
             method: "POST",
             mode: "no-cors",
             body: JSON.stringify(payload)
-          });
-          showToast("✅ Terkirim ke Server!");
-          setTimeout(fetchMasterAndRoster, 3500);
-        } catch (err) {
-          await saveToOfflineQueue(payload);
-          showToast("Disimpan di antrean offline (Sinyal lemah)");
-        }
+          }).catch(() => {});
+        } catch (_) {}
+        showToast("✅ Data Sandi Fatigue terkirim & roster diperbarui!");
       } else {
-        await saveToOfflineQueue(payload);
-        showToast("Offline: Tercatat lokal & masuk antrean HP");
+        enqueueOfflineAction({ kind: "fatigue", payload });
+        showToast("📦 Offline: Data Sandi Fatigue masuk antrean HP");
       }
-    }
 
-    async function syncOfflineData() {
-      if (!navigator.onLine) return;
-      const db = await openDB();
-      const tx = db.transaction("queue", "readonly");
-      const req = tx.objectStore("queue").getAll();
-
-      req.onsuccess = async () => {
-        const items = req.result;
-        if (items.length === 0) return;
-
-        for (const item of items) {
-          try {
-            await fetch(GAS_URL, {
-              method: "POST",
-              mode: "no-cors",
-              body: JSON.stringify(item)
-            });
-            const delTx = db.transaction("queue", "readwrite");
-            delTx.objectStore("queue").delete(item.id);
-          } catch (e) {
-            console.error("Gagal sync:", e);
-          }
-        }
-        updateQueueCount();
-        showToast("Semua data offline berhasil disinkronkan!");
-        setTimeout(fetchMasterAndRoster, 3000);
-      };
-    }
-
-    function resetForm() {
       document.getElementById("idUnit").value = "";
       document.getElementById("snOperator").value = "";
       document.getElementById("namaOperator").value = "";
-      document.getElementById("audioFileInput").value = "";
+      resetFatigueAudio();
+
+      document.getElementById("dashFatigueDate").value = dateVal;
+      document.getElementById("dashFatigueShift").value = shiftVal;
+      document.getElementById("dashModuleSelect").value = "sandi_fatigue";
+      switchMainTab("dash");
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3000);
-    }
-
-    function renderDashboard() {
-      const filterDate = document.getElementById("dashDate").value;
-      const filterShift = document.getElementById("dashShift").value;
-      const tbody = document.getElementById("dashTableBody");
+    function renderFatigueDashboard() {
+      const fDate = document.getElementById("dashFatigueDate").value || TODAY_STR;
+      const fShift = document.getElementById("dashFatigueShift").value || "DS";
+      const tbody = document.getElementById("sfDashTableBody");
+      if (!tbody) return;
       tbody.innerHTML = "";
 
-      const filtered = rosterData.filter(r => r.date === filterDate && r.shift === filterShift);
-      let sudahCount = 0;
+      const rows = fatigueRoster.filter(r => r.date === fDate && r.shift === fShift);
+      let sudah = 0;
 
-      filtered.forEach((row, idx) => {
-        const isSudah = row.status === "SUDAH";
-        if (isSudah) sudahCount++;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada roster Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
+      } else {
+        rows.forEach((row, idx) => {
+          const isDone = row.status === "SUDAH";
+          if (isDone) sudah++;
 
-        const badge = isSudah
-          ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
-          : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
+          const badge = isDone
+            ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
+            : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
 
-        const link = row.evidence && row.evidence.startsWith("http")
-          ? `<a href="${row.evidence}" target="_blank" class="text-sky-400 hover:underline font-semibold">Buka Audio</a>`
-          : `<span class="text-slate-400">${row.evidence || "-"}</span>`;
+          const evHtml = row.evidence && String(row.evidence).startsWith("http")
+            ? `<a href="${escapeHtml(row.evidence)}" target="_blank" rel="noopener" class="text-sky-400 hover:underline font-semibold">Buka Audio</a>`
+            : `<span class="text-slate-400">${escapeHtml(row.evidence || "-")}</span>`;
+
+          tbody.innerHTML += `
+            <tr class="border-b border-slate-800 hover:bg-slate-800/40 transition">
+              <td class="p-2.5 border-b border-slate-800 text-slate-400">${idx + 1}</td>
+              <td class="p-2.5 border-b border-slate-800 font-mono text-amber-300">${escapeHtml(row.snPengawas)}</td>
+              <td class="p-2.5 border-b border-slate-800 font-semibold text-white">${escapeHtml(row.namaPengawas)}</td>
+              <td class="p-2.5 border-b border-slate-800 text-slate-300">${escapeHtml(row.idUnit || "-")}</td>
+              <td class="p-2.5 border-b border-slate-800 text-slate-300">${escapeHtml(row.namaOperator || "-")}</td>
+              <td class="p-2.5 border-b border-slate-800 text-center">${badge}</td>
+              <td class="p-2.5 border-b border-slate-800">${evHtml}</td>
+            </tr>
+          `;
+        });
+      }
+
+      const total = rows.length;
+      const belum = total - sudah;
+      const persen = total > 0 ? Math.round((sudah / total) * 100) : 0;
+
+      document.getElementById("sfStatTotal").textContent = total;
+      document.getElementById("sfStatSudah").textContent = sudah;
+      document.getElementById("sfStatBelum").textContent = belum;
+      document.getElementById("sfStatPersen").textContent = `${persen}%`;
+    }
+
+    // =========================================================================
+    // 4. FORM INSPEKSI (FCI, DCI 7 KOMPONEN SESUAI FOTO, & URCI 8 KOMPONEN)
+    // =========================================================================
+    function renderInspectionForm() {
+      if (isOperatorRole()) return;
+      const host = document.getElementById("inspFormHost");
+      if (!host) return;
+
+      const tpl = INSPECTION_TEMPLATES[selectedInspTemplate] || INSPECTION_TEMPLATES.disposal;
+      const isUrci = Boolean(tpl.isUrci);
+      const isDci = Boolean(tpl.isDci);
+      const leadAndShOptions = PERSONNEL_DIRECTORY.filter(p => p.role === "LEAD" || p.role === "SH");
+      const shCandidates = PERSONNEL_DIRECTORY.filter(p => p.role === "SH");
+
+      const scores = {};
+      let photoDataUrl = "";
+      let sigUnlocked = !(isUrci || isDci);
+      let sigDrawn = false;
+      let staValue = 0;
+
+      const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+      host.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700/70 pb-3 mb-4">
+          <div>
+            <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">
+              Form Inspeksi • Sesi SN Aktif (Tanpa Login Ulang)
+            </span>
+            <h2 class="text-base sm:text-lg font-black text-white">
+              ${escapeHtml(tpl.title)}
+            </h2>
+          </div>
+          <div class="w-full sm:w-64">
+            <label for="inspCategorySelect" class="insp-label">Kategori Inspeksi</label>
+            <select id="inspCategorySelect" class="insp-control font-bold text-amber-300">
+              <option value="front" ${selectedInspTemplate === "front" ? "selected" : ""}>Front Loading (FCI)</option>
+              <option value="disposal" ${selectedInspTemplate === "disposal" ? "selected" : ""}>Disposal (DCI)</option>
+              <option value="urci" ${selectedInspTemplate === "urci" ? "selected" : ""}>Road Index (URCI)</option>
+            </select>
+          </div>
+        </div>
+
+        ${isDci ? `
+          <!-- Header Form DCI Sesuai Foto Referensi -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
+            <div>
+              <label for="dciDateTime" class="insp-label">Tanggal &amp; Jam</label>
+              <input id="dciDateTime" type="datetime-local" value="${nowLocal}" class="insp-control">
+            </div>
+            <div>
+              <label for="dciShift" class="insp-label">Shift</label>
+              <select id="dciShift" class="insp-control">
+                <option value="DS">DS (Day Shift)</option>
+                <option value="NS">NS (Night Shift)</option>
+              </select>
+            </div>
+            <div>
+              <label for="dciArea" class="insp-label">Area Disposal*</label>
+              <select id="dciArea" class="insp-control">
+                <option value="">-- Pilih Area Disposal --</option>
+                ${AREA_OPTIONS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="insp-label">SN Pelapor</label>
+              <input type="text" readonly value="${escapeHtml(activeUser.sn)}" class="insp-control font-mono">
+            </div>
+            <div>
+              <label class="insp-label">Nama Pelapor (${escapeHtml(activeUser.role)})</label>
+              <input type="text" readonly value="${escapeHtml(activeUser.nama)}" class="insp-control font-semibold">
+            </div>
+            <div>
+              <label for="inspShTarget" class="insp-label">Section Head (Approval)*</label>
+              <select id="inspShTarget" class="insp-control">
+                <option value="">-- Pilih Section Head --</option>
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <!-- 7 Komponen DISPOSAL COMPONENT (Score 5 s.d. 1 sesuai foto DCI) -->
+          <div class="mt-4 space-y-4">
+            ${tpl.items.map(([compTitle, inputFieldLabel, desc5To1], idx) => `
+              <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                <table class="criteria-table">
+                  <thead>
+                    <tr>
+                      <td class="bg-slate-800 text-slate-200 font-extrabold text-center w-40">DISPOSAL COMPONENT</td>
+                      <td class="bg-slate-800 text-slate-200 font-extrabold text-center w-14">SCORE</td>
+                      <td class="bg-slate-800 text-slate-200 font-extrabold text-center">DESCRIPTION</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${[5, 4, 3, 2, 1].map((scVal, sIdx) => `
+                      <tr>
+                        ${sIdx === 0 ? `<td rowspan="5" class="font-bold text-white bg-slate-950/60 text-center align-middle">${escapeHtml(compTitle)}</td>` : ""}
+                        <td class="text-center font-black text-amber-300 align-middle">${scVal}</td>
+                        <td class="whitespace-pre-line">${escapeHtml(desc5To1[sIdx])}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+
+                <label class="insp-label pt-1">${escapeHtml(inputFieldLabel)}</label>
+                <div class="score-grid" data-comp-idx="${idx}">
+                  ${[1, 2, 3, 4, 5].map(val => `<button type="button" class="score-btn" data-score="${val}">${val}</button>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Ringkasan Akhir Form DCI Sesuai Foto -->
+          <div class="mt-4 space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
+            <div>
+              <label for="inspAvgScore" class="insp-label">Nilai DCI*</label>
+              <input id="inspAvgScore" type="text" readonly value="0,00" class="insp-control font-black text-amber-300 text-base">
+            </div>
+
+            <div>
+              <label for="inspNotes" class="insp-label">Catatan DCI*</label>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi disposal..." class="insp-control"></textarea>
+            </div>
+
+            <div>
+              <label for="inspPhotoFile" class="insp-label">Foto DCI*</label>
+              <div class="flex flex-wrap gap-2">
+                <input id="inspPhotoFile" type="file" accept="image/*" class="insp-control flex-1 min-w-[200px]">
+                <button
+                  type="button"
+                  id="inspQuickPhotoBtn"
+                  class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
+                >
+                  📷 Foto DCI Cepat
+                </button>
+              </div>
+              <img id="inspPhotoPreview" alt="Preview Foto DCI" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
+            </div>
+
+            <div>
+              <label class="insp-label">Status DCI*</label>
+              <div class="w-full bg-blue-950/90 border border-blue-800/80 rounded-xl py-3 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-white">
+                <span class="w-3 h-3 rounded-full bg-red-600 inline-block shadow"></span>
+                <span>Pending</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="insp-label">TTD*</label>
+              <div class="relative">
+                <canvas id="inspSignatureCanvas" width="600" height="300" class="signature-canvas"></canvas>
+                <div
+                  id="sigLockOverlay"
+                  class="absolute inset-0 bg-slate-900/90 hover:bg-slate-900/80 border-2 border-dashed border-amber-400/70 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
+                >
+                  <span class="text-xl">🔒</span>
+                  <span class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Tap to unlock</span>
+                  <span class="text-[11px] text-slate-400">Ketuk untuk mengaktifkan area tanda tangan</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                <button
+                  type="button"
+                  id="inspClearSigBtn"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition"
+                >
+                  Cancel / Hapus TTD
+                </button>
+                <button
+                  type="button"
+                  id="inspSubmitBtn"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-lg cursor-pointer transition"
+                >
+                  Save DCI →
+                </button>
+              </div>
+            </div>
+          </div>
+        ` : isUrci ? `
+          <!-- Header Khusus Form URCI -->
+          <div class="space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="urciDateTime" class="insp-label">Tanggal &amp; Jam</label>
+                <input id="urciDateTime" type="datetime-local" value="${nowLocal}" class="insp-control">
+              </div>
+              <div>
+                <label for="urciShift" class="insp-label">Shift</label>
+                <select id="urciShift" class="insp-control">
+                  <option value="DS">DS (Day Shift)</option>
+                  <option value="NS">NS (Night Shift)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="urciSnSelect" class="insp-label">SN*</label>
+              <select id="urciSnSelect" class="insp-control">
+                ${leadAndShOptions.map(p =>
+                  `<option value="${escapeHtml(p.sn)}" ${p.sn === activeUser.sn ? "selected" : ""}>${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
+                ).join("")}
+              </select>
+            </div>
+
+            <div>
+              <label for="urciRoadName" class="insp-label">Nama Jalan*</label>
+              <select id="urciRoadName" class="insp-control">
+                <option value="">-- Pilih Nama Jalan --</option>
+                ${ROAD_NAME_OPTIONS.map(rn => `<option value="${escapeHtml(rn)}">${escapeHtml(rn)}</option>`).join("")}
+              </select>
+            </div>
+
+            <div>
+              <label for="urciStaInput" class="insp-label">STA*</label>
+              <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl p-1.5">
+                <input
+                  id="urciStaInput"
+                  type="number"
+                  step="10"
+                  value="0"
+                  class="flex-1 bg-transparent px-3 py-1.5 text-sm font-bold text-white focus:outline-none"
+                >
+                <button
+                  type="button"
+                  id="staMinusBtn"
+                  title="Kurangi STA"
+                  class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-base cursor-pointer transition"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  id="staPlusBtn"
+                  title="Tambah STA"
+                  class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-base cursor-pointer transition"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8 Komponen URCI -->
+          <div class="mt-4 space-y-4">
+            ${tpl.items.map(([compTitle, descScores1To5], idx) => `
+              <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                <table class="criteria-table">
+                  <thead>
+                    <tr>
+                      <td class="bg-sky-900/60 text-sky-200 font-extrabold w-36">Parameter</td>
+                      <td class="bg-sky-900/60 text-sky-200 font-extrabold text-center w-12">Score</td>
+                      <td class="bg-sky-900/60 text-sky-200 font-extrabold">Keterangan</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${[1, 2, 3, 4, 5].map((scVal, sIdx) => `
+                      <tr>
+                        ${sIdx === 0 ? `<td rowspan="5" class="font-bold text-white bg-slate-950/60 align-middle">${escapeHtml(compTitle)}</td>` : ""}
+                        <td class="text-center font-black text-amber-300">${scVal}</td>
+                        <td>${escapeHtml(descScores1To5[scVal - 1])}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+
+                <label class="insp-label pt-1">${escapeHtml(compTitle)} URCI*</label>
+                <div class="score-grid" data-comp-idx="${idx}">
+                  ${[1, 2, 3, 4, 5].map(val => `<button type="button" class="score-btn" data-score="${val}">${val}</button>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Ringkasan Akhir URCI -->
+          <div class="mt-4 space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
+            <div>
+              <label for="inspAvgScore" class="insp-label">Nilai URCI*</label>
+              <input id="inspAvgScore" type="text" readonly value="0,00" class="insp-control font-black text-amber-300 text-base">
+            </div>
+
+            <div>
+              <label for="inspNotes" class="insp-label">Catatan URCI*</label>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi jalan URCI..." class="insp-control"></textarea>
+            </div>
+
+            <div>
+              <label for="inspShTarget" class="insp-label">Nama Atasan URCI*</label>
+              <select id="inspShTarget" class="insp-control">
+                <option value="">-- Pilih Nama Atasan (Section Head) --</option>
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+              </select>
+            </div>
+
+            <div>
+              <label for="inspPhotoFile" class="insp-label">Foto URCI*</label>
+              <div class="flex flex-wrap gap-2">
+                <input id="inspPhotoFile" type="file" accept="image/*" class="insp-control flex-1 min-w-[200px]">
+                <button
+                  type="button"
+                  id="inspQuickPhotoBtn"
+                  class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
+                >
+                  📷 Foto URCI Cepat
+                </button>
+              </div>
+              <img id="inspPhotoPreview" alt="Preview Foto URCI" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
+            </div>
+
+            <div>
+              <label class="insp-label">TTD*</label>
+              <div class="relative">
+                <canvas id="inspSignatureCanvas" width="600" height="300" class="signature-canvas"></canvas>
+                <div
+                  id="sigLockOverlay"
+                  class="absolute inset-0 bg-slate-900/90 hover:bg-slate-900/80 border-2 border-dashed border-amber-400/70 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition"
+                >
+                  <span class="text-xl">🔒</span>
+                  <span class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Tap to unlock</span>
+                  <span class="text-[11px] text-slate-400">Ketuk untuk mengaktifkan area tanda tangan</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                <button
+                  type="button"
+                  id="inspClearSigBtn"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition"
+                >
+                  Hapus Tanda Tangan
+                </button>
+                <button
+                  type="button"
+                  id="inspSubmitBtn"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-lg cursor-pointer transition"
+                >
+                  Simpan URCI →
+                </button>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <!-- Form Front Loading (FCI) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="fciDateTime" class="insp-label">Tanggal &amp; Jam</label>
+              <input id="fciDateTime" type="datetime-local" value="${nowLocal}" class="insp-control">
+            </div>
+            <div>
+              <label for="fciShift" class="insp-label">Shift</label>
+              <select id="fciShift" class="insp-control">
+                <option value="DS">DS (Day Shift)</option>
+                <option value="NS">NS (Night Shift)</option>
+              </select>
+            </div>
+            <div>
+              <label for="fciArea" class="insp-label">Area / Lokasi*</label>
+              <select id="fciArea" class="insp-control">
+                <option value="">-- Pilih Area --</option>
+                ${AREA_OPTIONS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <div>
+              <label class="insp-label">SN Pelapor</label>
+              <input type="text" readonly value="${escapeHtml(activeUser.sn)}" class="insp-control font-mono">
+            </div>
+            <div>
+              <label class="insp-label">Nama Pelapor (${escapeHtml(activeUser.role)})</label>
+              <input type="text" readonly value="${escapeHtml(activeUser.nama)}" class="insp-control font-semibold">
+            </div>
+            <div>
+              <label for="inspShTarget" class="insp-label">Section Head (Approval)*</label>
+              <select id="inspShTarget" class="insp-control">
+                <option value="">-- Pilih Section Head --</option>
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            ${tpl.items.map(([compName, descArr], idx) => `
+              <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3">
+                <p class="insp-label">${idx + 1}. ${escapeHtml(compName)}*</p>
+                <table class="criteria-table">
+                  ${descArr.map((txt, dIdx) => `
+                    <tr>
+                      <td class="w-10 text-center font-black text-amber-300">${5 - dIdx}</td>
+                      <td>${escapeHtml(txt)}</td>
+                    </tr>
+                  `).join("")}
+                </table>
+                <div class="score-grid" data-comp-idx="${idx}">
+                  ${[1, 2, 3, 4, 5].map(val => `<button type="button" class="score-btn" data-score="${val}">${val}</button>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div>
+              <label for="inspAvgScore" class="insp-label">Nilai Rata-rata*</label>
+              <input id="inspAvgScore" type="text" readonly value="0.00" class="insp-control font-black text-amber-300 text-base">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inspNotes" class="insp-label">Catatan Temuan*</label>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi lapangan..." class="insp-control"></textarea>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label for="inspPhotoFile" class="insp-label">Foto Bukti*</label>
+            <div class="flex flex-wrap gap-2">
+              <input id="inspPhotoFile" type="file" accept="image/*" class="insp-control flex-1 min-w-[200px]">
+              <button
+                type="button"
+                id="inspQuickPhotoBtn"
+                class="bg-sky-700 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow cursor-pointer transition"
+              >
+                📷 Foto Bukti Cepat
+              </button>
+            </div>
+            <img id="inspPhotoPreview" alt="Preview Foto" class="hidden mt-2.5 max-h-48 rounded-xl border border-slate-700">
+          </div>
+
+          <div class="mt-4">
+            <label class="insp-label">Tanda Tangan*</label>
+            <canvas id="inspSignatureCanvas" width="600" height="300" class="signature-canvas"></canvas>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button
+                type="button"
+                id="inspClearSigBtn"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition"
+              >
+                Hapus Tanda Tangan
+              </button>
+              <button
+                type="button"
+                id="inspSubmitBtn"
+                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-lg cursor-pointer transition"
+              >
+                Simpan Inspeksi →
+              </button>
+            </div>
+          </div>
+        `}
+      `;
+
+      document.getElementById("inspCategorySelect").onchange = e => {
+        selectedInspTemplate = e.target.value;
+        renderInspectionForm();
+      };
+
+      if (isUrci) {
+        const staInput = document.getElementById("urciStaInput");
+        document.getElementById("staMinusBtn").onclick = () => {
+          staValue = (Number(staInput.value) || 0) - 10;
+          staInput.value = staValue;
+        };
+        document.getElementById("staPlusBtn").onclick = () => {
+          staValue = (Number(staInput.value) || 0) + 10;
+          staInput.value = staValue;
+        };
+        staInput.oninput = () => {
+          staValue = Number(staInput.value) || 0;
+        };
+      }
+
+      host.querySelectorAll(".score-grid").forEach(grid => {
+        grid.onclick = e => {
+          const btn = e.target.closest("button.score-btn");
+          if (!btn) return;
+          const compIdx = grid.dataset.compIdx;
+          const val = Number(btn.dataset.score);
+          scores[compIdx] = val;
+
+          grid.querySelectorAll("button.score-btn").forEach(b => {
+            b.classList.toggle("active", b === btn);
+          });
+
+          const vals = Object.values(scores);
+          const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+          const avgEl = document.getElementById("inspAvgScore");
+          avgEl.value = (isUrci || isDci) ? avg.toFixed(2).replace(".", ",") : avg.toFixed(2);
+        };
+      });
+
+      const setPhoto = src => {
+        photoDataUrl = src;
+        const img = document.getElementById("inspPhotoPreview");
+        img.src = src;
+        img.classList.remove("hidden");
+      };
+
+      document.getElementById("inspPhotoFile").onchange = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          if (typeof createImageBitmap === "function") {
+            const bmp = await createImageBitmap(file);
+            const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(bmp.width * scale));
+            c.height = Math.max(1, Math.round(bmp.height * scale));
+            c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+            setPhoto(c.toDataURL("image/jpeg", 0.72));
+            return;
+          }
+        } catch (_) {}
+
+        const fr = new FileReader();
+        fr.onload = ev => setPhoto(ev.target.result);
+        fr.readAsDataURL(file);
+      };
+
+      document.getElementById("inspQuickPhotoBtn").onclick = () => {
+        const c = document.createElement("canvas");
+        c.width = 520;
+        c.height = 200;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, 520, 200);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 18px Inter, sans-serif";
+        ctx.fillText(`BUKTI ${tpl.title.toUpperCase()} - CK DBA`, 24, 48);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "13px Inter, sans-serif";
+        ctx.fillText(`Pelapor: ${activeUser.nama} (${activeUser.sn})`, 24, 86);
+        ctx.fillText(`Waktu: ${new Date().toLocaleString("id-ID")}`, 24, 118);
+        setPhoto(c.toDataURL("image/jpeg", 0.75));
+        showToast("Foto bukti cepat terpasang");
+      };
+
+      const sigCanvas = document.getElementById("inspSignatureCanvas");
+      const sigCtx = sigCanvas.getContext("2d");
+      sigCtx.lineWidth = 4;
+      sigCtx.strokeStyle = "#0f172a";
+      sigCtx.lineCap = "round";
+
+      const lockOverlay = document.getElementById("sigLockOverlay");
+      if (lockOverlay) {
+        lockOverlay.onclick = () => {
+          sigUnlocked = true;
+          lockOverlay.classList.add("hidden");
+        };
+      }
+
+      const canvasPt = e => {
+        const rect = sigCanvas.getBoundingClientRect();
+        return [
+          ((e.clientX - rect.left) * 600) / (rect.width || 600),
+          ((e.clientY - rect.top) * 300) / (rect.height || 170)
+        ];
+      };
+
+      sigCanvas.onpointerdown = e => {
+        if (!sigUnlocked) return;
+        if (sigCanvas.setPointerCapture) {
+          try { sigCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        sigCtx.beginPath();
+        sigCtx.moveTo(...canvasPt(e));
+      };
+      sigCanvas.onpointermove = e => {
+        if (!sigUnlocked) return;
+        if (e.buttons || e.pressure > 0) {
+          sigCtx.lineTo(...canvasPt(e));
+          sigCtx.stroke();
+          sigDrawn = true;
+        }
+      };
+
+      document.getElementById("inspClearSigBtn").onclick = () => {
+        sigCtx.clearRect(0, 0, 600, 300);
+        sigDrawn = false;
+      };
+
+      document.getElementById("inspSubmitBtn").onclick = () => {
+        const shSn = (document.getElementById("inspShTarget").value || "").trim();
+        const notes = (document.getElementById("inspNotes").value || "").trim();
+        const avgRaw = (document.getElementById("inspAvgScore").value || "0.00").replace(",", ".");
+
+        let dtStr = "";
+        let shiftStr = "DS";
+        let snPelapor = activeUser.sn;
+        let namaPelapor = activeUser.nama;
+        let roadName = "";
+        let staNum = null;
+        let areaDisplay = "";
+
+        if (isUrci) {
+          dtStr = ((document.getElementById("urciDateTime").value || "").trim() || nowLocal).replace("T", " ");
+          shiftStr = document.getElementById("urciShift").value || "DS";
+          snPelapor = (document.getElementById("urciSnSelect").value || activeUser.sn).trim().toUpperCase();
+          const pMatch = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === snPelapor);
+          namaPelapor = pMatch ? pMatch.nama : activeUser.nama;
+          roadName = (document.getElementById("urciRoadName").value || "").trim();
+          staNum = Number(document.getElementById("urciStaInput").value);
+          if (!roadName || Number.isNaN(staNum)) {
+            showToast("Lengkapi Nama Jalan* dan STA* pada Form URCI!");
+            return;
+          }
+          areaDisplay = `${roadName} • STA ${staNum}`;
+        } else if (isDci) {
+          dtStr = ((document.getElementById("dciDateTime").value || "").trim() || nowLocal).replace("T", " ");
+          shiftStr = document.getElementById("dciShift").value || "DS";
+          areaDisplay = (document.getElementById("dciArea").value || "").trim();
+          if (!areaDisplay) {
+            showToast("Pilih Area Disposal* terlebih dahulu!");
+            return;
+          }
+        } else {
+          dtStr = ((document.getElementById("fciDateTime").value || "").trim() || nowLocal).replace("T", " ");
+          shiftStr = document.getElementById("fciShift").value || "DS";
+          areaDisplay = (document.getElementById("fciArea").value || "").trim();
+          if (!areaDisplay) {
+            showToast("Pilih Area / Lokasi* terlebih dahulu!");
+            return;
+          }
+        }
+
+        if (!shSn || !notes) {
+          showToast("Lengkapi Section Head* dan Catatan*!");
+          return;
+        }
+        if (Object.keys(scores).length < tpl.items.length) {
+          showToast(`Pilih skor 1–5 untuk seluruh ${tpl.items.length} komponen!`);
+          return;
+        }
+        if (!photoDataUrl || !sigDrawn) {
+          showToast("Foto bukti dan tanda tangan wajib diisi!");
+          return;
+        }
+
+        const record = {
+          uid: "INSP-" + Date.now(),
+          templateKey: selectedInspTemplate,
+          jenis: tpl.categoryName,
+          tanggal: dtStr,
+          shift: shiftStr,
+          sn: snPelapor,
+          namaPelapor,
+          rolePelapor: activeUser.role,
+          snSh: shSn,
+          namaJalan: roadName,
+          sta: staNum,
+          area: areaDisplay,
+          nilai: Number(avgRaw || 0).toFixed(2),
+          catatan: notes,
+          status: "Pending SH",
+          komentarSh: "",
+          waktuResponSh: "",
+          skor: tpl.items.map((itemArr, i) => [itemArr[0], scores[i]]),
+          fotoUrl: photoDataUrl,
+          ttdUrl: sigCanvas.toDataURL("image/png")
+        };
+
+        if (isAppOnline()) {
+          saveInspectionRecord(record);
+          try {
+            fetch(GAS_URL, {
+              method: "POST",
+              mode: "no-cors",
+              body: JSON.stringify({ action: "submit", id: activeUser.sn, data: record })
+            }).catch(() => {});
+          } catch (_) {}
+          showToast(`✅ ${tpl.title} berhasil disimpan (Status: Belum Di-Approve SH)`);
+        } else {
+          enqueueOfflineAction({ kind: "inspeksi_submit", payload: record });
+          showToast("📦 Offline: Inspeksi masuk antrean HP");
+        }
+
+        document.getElementById("dashInspRosterDate").value = dtStr.slice(0, 10) || TODAY_STR;
+        document.getElementById("dashInspRosterShift").value = shiftStr;
+        document.getElementById("dashInspCategoryFilter").value = selectedInspTemplate;
+        document.getElementById("dashModuleSelect").value = "inspeksi";
+        switchMainTab("dash");
+      };
+    }
+
+    function saveInspectionRecord(record) {
+      inspectionList = [record, ...inspectionList.filter(r => r.uid !== record.uid)];
+      writeState("inspection_list", inspectionList);
+
+      const tgl = String(record.tanggal || TODAY_STR).slice(0, 10);
+      let found = false;
+      inspRosterList = inspRosterList.map(r => {
+        if (r.tgl === tgl && r.shift === record.shift && r.sn.toUpperCase() === record.sn.toUpperCase()) {
+          found = true;
+          return { ...r, done: true };
+        }
+        return r;
+      });
+      if (!found) {
+        inspRosterList.unshift({
+          tgl,
+          shift: record.shift,
+          sn: record.sn,
+          nama: record.namaPelapor,
+          role: record.rolePelapor,
+          done: true
+        });
+      }
+      writeState("insp_roster_list", inspRosterList);
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD INSPEKSI
+    // =========================================================================
+    function resolveSectionHeadLabel(snSh) {
+      if (!snSh) return "-";
+      const p = PERSONNEL_DIRECTORY.find(item => item.sn.toUpperCase() === String(snSh).trim().toUpperCase());
+      return p ? `${p.nama} (${p.sn})` : String(snSh);
+    }
+
+    function renderShApprovalBadge(status) {
+      if (status === "Approved") {
+        return `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 px-2.5 py-1 rounded-lg font-extrabold">SUDAH DI-APPROVE</span>`;
+      }
+      if (status === "Rejected") {
+        return `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-300 px-2.5 py-1 rounded-lg font-extrabold">DITOLAK / REJECTED</span>`;
+      }
+      return `<span class="bg-amber-500/20 border border-amber-500/50 text-amber-300 px-2.5 py-1 rounded-lg font-extrabold">BELUM DI-APPROVE</span>`;
+    }
+
+    function renderInspRosterDashboard(selectedDetailUid = null) {
+      const fDate = document.getElementById("dashInspRosterDate").value || TODAY_STR;
+      const fShift = document.getElementById("dashInspRosterShift").value || "DS";
+      const fCat = document.getElementById("dashInspCategoryFilter").value || "ALL";
+
+      const rosterTbody = document.getElementById("irDashTableBody");
+      rosterTbody.innerHTML = "";
+
+      const rRows = inspRosterList.filter(r => r.tgl === fDate && r.shift === fShift);
+      let sudah = 0;
+
+      if (rRows.length === 0) {
+        rosterTbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada data roster inspeksi untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
+      } else {
+        rRows.forEach((row, idx) => {
+          const isDone = Boolean(row.done);
+          if (isDone) sudah++;
+
+          const roleText = row.role === "SH" ? "Section Head (SH)" : "Lead of Mine (LEAD)";
+          const inputBadge = isDone
+            ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
+            : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
+
+          const matchingRec = inspectionList.find(rec =>
+            String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
+            String(rec.tanggal || "").startsWith(row.tgl) &&
+            String(rec.shift || "").toUpperCase() === String(row.shift || "").toUpperCase() &&
+            (fCat === "ALL" || rec.templateKey === fCat)
+          ) || inspectionList.find(rec =>
+            String(rec.sn || "").toUpperCase() === String(row.sn || "").toUpperCase() &&
+            (fCat === "ALL" || rec.templateKey === fCat)
+          );
+
+          const shApprovalCol = matchingRec
+            ? resolveSectionHeadLabel(matchingRec.snSh)
+            : (row.role === "SH" ? `${row.nama} (${row.sn})` : "-");
+
+          const approveStatusCol = matchingRec
+            ? renderShApprovalBadge(matchingRec.status)
+            : renderShApprovalBadge("Pending SH");
+
+          rosterTbody.innerHTML += `
+            <tr class="border-b border-slate-800 hover:bg-slate-800/40 transition">
+              <td class="p-2.5 border-b border-slate-800 text-slate-400">${idx + 1}</td>
+              <td class="p-2.5 border-b border-slate-800 font-mono text-amber-300">${escapeHtml(row.sn)}</td>
+              <td class="p-2.5 border-b border-slate-800 font-semibold text-white">${escapeHtml(row.nama)}</td>
+              <td class="p-2.5 border-b border-slate-800 text-slate-300">${escapeHtml(roleText)}</td>
+              <td class="p-2.5 border-b border-slate-800 text-center">${inputBadge}</td>
+              <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(shApprovalCol)}</td>
+              <td class="p-2.5 border-b border-slate-800 text-center">${approveStatusCol}</td>
+            </tr>
+          `;
+        });
+      }
+
+      const total = rRows.length;
+      const belum = total - sudah;
+      const persen = total > 0 ? Math.round((sudah / total) * 100) : 0;
+
+      document.getElementById("irStatTotal").textContent = total;
+      document.getElementById("irStatSudah").textContent = sudah;
+      document.getElementById("irStatBelum").textContent = belum;
+      document.getElementById("irStatPersen").textContent = `${persen}%`;
+
+      renderInspectionResultsSection(fDate, fShift, fCat, selectedDetailUid);
+    }
+
+    function renderInspectionResultsSection(fDate, fShift, fCat, selectedDetailUid = null) {
+      const detailHost = document.getElementById("dashInspDetailHost");
+      const wrapper = document.getElementById("dashInspResultsWrapper");
+      const tbody = document.getElementById("inspResultsTableBody");
+      const countPill = document.getElementById("inspResultsCountPill");
+
+      const matchingResults = inspectionList.filter(rec => {
+        const dateMatch = !fDate || String(rec.tanggal || "").startsWith(fDate);
+        const shiftMatch = !fShift || String(rec.shift || "").toUpperCase() === fShift;
+        const catMatch = fCat === "ALL" || rec.templateKey === fCat;
+        return dateMatch && shiftMatch && catMatch;
+      });
+
+      const listToShow = matchingResults.length > 0
+        ? matchingResults
+        : inspectionList.filter(rec => fCat === "ALL" || rec.templateKey === fCat);
+
+      if (countPill) countPill.textContent = `${listToShow.length} Hasil`;
+
+      if (selectedDetailUid) {
+        const target = inspectionList.find(r => r.uid === selectedDetailUid);
+        if (target) {
+          wrapper.classList.add("hidden");
+          renderInspectionDetailView(detailHost, target, () => {
+            detailHost.innerHTML = "";
+            wrapper.classList.remove("hidden");
+            renderInspRosterDashboard(null);
+          });
+          return;
+        }
+      }
+
+      detailHost.innerHTML = "";
+      wrapper.classList.remove("hidden");
+      tbody.innerHTML = "";
+
+      if (listToShow.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada hasil inspeksi tersimpan.</td></tr>`;
+        return;
+      }
+
+      listToShow.forEach((rec, i) => {
+        const locText = rec.templateKey === "urci" && rec.namaJalan
+          ? `${rec.namaJalan} (STA ${rec.sta ?? 0})`
+          : rec.area;
 
         tbody.innerHTML += `
-          <tr class="border-b border-slate-800 hover:bg-slate-800/40 transition">
-            <td class="p-2.5 border-b border-slate-800 text-slate-400">${idx + 1}</td>
-            <td class="p-2.5 border-b border-slate-800 font-mono text-amber-300">${row.snPengawas}</td>
-            <td class="p-2.5 border-b border-slate-800 font-semibold text-white">${row.namaPengawas}</td>
-            <td class="p-2.5 border-b border-slate-800 text-slate-300">${row.idUnit || "-"}</td>
-            <td class="p-2.5 border-b border-slate-800 text-slate-300">${row.namaOperator || "-"}</td>
-            <td class="p-2.5 border-b border-slate-800 text-center">${badge}</td>
-            <td class="p-2.5 border-b border-slate-800">${link}</td>
+          <tr
+            data-res-uid="${escapeHtml(rec.uid)}"
+            class="border-b border-slate-800 hover:bg-slate-800/60 transition cursor-pointer"
+          >
+            <td class="p-2.5 border-b border-slate-800 text-slate-400">${i + 1}</td>
+            <td class="p-2.5 border-b border-slate-800">
+              <span class="font-bold text-white block">${escapeHtml(rec.jenis)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(rec.tanggal)} (${escapeHtml(rec.shift)})</span>
+            </td>
+            <td class="p-2.5 border-b border-slate-800 text-slate-200 font-medium">${escapeHtml(locText || "-")}</td>
+            <td class="p-2.5 border-b border-slate-800 text-slate-300">
+              ${escapeHtml(rec.namaPelapor)} <span class="font-mono text-[10px] text-slate-400">(${escapeHtml(rec.sn)})</span>
+            </td>
+            <td class="p-2.5 border-b border-slate-800 text-center font-black text-amber-300">${escapeHtml(rec.nilai)}</td>
+            <td class="p-2.5 border-b border-slate-800 text-slate-300 max-w-[200px] truncate">${escapeHtml(rec.catatan || "-")}</td>
+            <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(resolveSectionHeadLabel(rec.snSh))}</td>
+            <td class="p-2.5 border-b border-slate-800 text-center">${renderShApprovalBadge(rec.status)}</td>
           </tr>
         `;
       });
 
-      const total = filtered.length;
-      const belum = total - sudahCount;
-      const persen = total > 0 ? Math.round((sudahCount / total) * 100) : 0;
-
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statSudah").textContent = sudahCount;
-      document.getElementById("statBelum").textContent = belum;
-      document.getElementById("statPersen").textContent = `${persen}%`;
+      tbody.querySelectorAll("[data-res-uid]").forEach(tr => {
+        tr.onclick = () => renderInspRosterDashboard(tr.dataset.resUid);
+      });
     }
 
-    function switchTab(tab) {
-      document.getElementById("viewForm").classList.toggle("hidden", tab !== "form");
-      document.getElementById("viewDash").classList.toggle("hidden", tab !== "dash");
-      
-      const btnForm = document.getElementById("tabFormBtn");
-      const btnDash = document.getElementById("tabDashBtn");
-
-      if (tab === "form") {
-        btnForm.className = "flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition";
-        btnDash.className = "flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition";
+    function refreshDashboardData(kind) {
+      const timeStr = new Date().toTimeString().slice(0, 8);
+      if (kind === "fatigue") {
+        document.getElementById("sfLastSyncLabel").textContent = `Sync: ${timeStr}`;
+        renderFatigueDashboard();
       } else {
-        btnDash.className = "flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow transition";
-        btnForm.className = "flex-1 py-2.5 rounded-lg font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition";
-        if (navigator.onLine) {
-          fetchMasterAndRoster();
+        document.getElementById("irLastSyncLabel").textContent = `Sync: ${timeStr}`;
+        renderInspRosterDashboard();
+      }
+      showToast("Data dashboard diperbarui");
+    }
+
+    // =========================================================================
+    // 6. DETAIL VIEW & APPROVAL SECTION HEAD
+    // =========================================================================
+    function renderInspectionDetailView(container, rec, onBack) {
+      const canShDecide = activeUser && activeUser.role === "SH" && rec.status === "Pending SH";
+      const shLabel = resolveSectionHeadLabel(rec.snSh);
+
+      container.innerHTML = `
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+            <button
+              type="button"
+              id="detailBackBtn"
+              class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition"
+            >
+              ← Kembali
+            </button>
+            ${renderShApprovalBadge(rec.status)}
+          </div>
+
+          <div>
+            <h3 class="text-base font-black text-white">${escapeHtml(rec.jenis)} • <span class="font-mono text-xs text-amber-300">${escapeHtml(rec.uid)}</span></h3>
+            <p class="text-xs text-slate-400">
+              Lokasi: <b class="text-slate-200">${escapeHtml(rec.area || "-")}</b> • Tanggal: <b class="text-slate-200">${escapeHtml(rec.tanggal)}</b> (Shift ${escapeHtml(rec.shift)})
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 text-xs">
+            <div>
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">Pelapor (${escapeHtml(rec.rolePelapor)})</span>
+              <b class="text-white">${escapeHtml(rec.namaPelapor)} (${escapeHtml(rec.sn)})</b>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">Section Head (Approval)</span>
+              <b class="text-cyan-300">${escapeHtml(shLabel)}</b>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">Nilai Rata-rata</span>
+              <b class="text-amber-300 text-sm">${escapeHtml(rec.nilai)} / 5.00</b>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold text-slate-400 uppercase">Catatan</span>
+              <span class="text-slate-200">${escapeHtml(rec.catatan || "-")}</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 text-xs space-y-1">
+            <p class="font-extrabold text-amber-400 uppercase text-[11px]">Status &amp; Komentar Section Head</p>
+            <p><span class="text-slate-400">Komentar SH:</span> ${rec.komentarSh ? `<b class="text-white">"${escapeHtml(rec.komentarSh)}"</b>` : '<span class="text-slate-500">Belum ada komentar SH</span>'}</p>
+            ${rec.waktuResponSh ? `<p><span class="text-slate-400">Waktu Respon SH:</span> <span class="font-mono text-slate-300">${escapeHtml(rec.waktuResponSh)}</span></p>` : ""}
+          </div>
+
+          <table class="criteria-table">
+            <thead>
+              <tr>
+                <td class="bg-slate-800 font-bold text-slate-200">Komponen / Parameter</td>
+                <td class="bg-slate-800 font-bold text-slate-200 text-center w-20">Skor</td>
+              </tr>
+            </thead>
+            <tbody>
+              ${(rec.skor || []).map(([comp, sc]) => `
+                <tr>
+                  <td>${escapeHtml(comp)}</td>
+                  <td class="text-center font-black text-amber-300">${escapeHtml(sc)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${rec.fotoUrl
+              ? `<div>
+                   <span class="insp-label">Foto Bukti</span>
+                   <img src="${rec.fotoUrl}" alt="Foto Bukti" class="rounded-xl border border-slate-700 max-h-48 w-full object-cover">
+                 </div>`
+              : `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
+                   📷 Bukti foto inspeksi tercatat pada laporan
+                 </div>`}
+            ${rec.ttdUrl
+              ? `<div>
+                   <span class="insp-label">Tanda Tangan</span>
+                   <img src="${rec.ttdUrl}" alt="Tanda Tangan" class="rounded-xl border border-slate-700 bg-slate-100 max-h-48 object-contain">
+                 </div>`
+              : `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
+                   ✍️ Tanda tangan digital tercatat pada laporan
+                 </div>`}
+          </div>
+
+          ${canShDecide ? `
+            <div class="bg-slate-950 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+              <label for="shDecisionComment" class="insp-label">Komentar / Catatan Section Head</label>
+              <textarea id="shDecisionComment" rows="2" placeholder="Tuliskan komentar persetujuan atau alasan reject..." class="insp-control"></textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  data-sh-decide="Approved"
+                  class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider shadow cursor-pointer transition"
+                >
+                  ✔ Approve Laporan
+                </button>
+                <button
+                  type="button"
+                  data-sh-decide="Rejected"
+                  class="bg-rose-950/80 hover:bg-rose-900 border border-rose-600 text-rose-200 font-bold py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition"
+                >
+                  ✖ Reject Laporan
+                </button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("detailBackBtn").onclick = onBack;
+
+      container.querySelectorAll("[data-sh-decide]").forEach(btn => {
+        btn.onclick = () => {
+          const statusDecision = btn.dataset.shDecide;
+          const comment = (document.getElementById("shDecisionComment")?.value || "").trim();
+          const nowResp = new Date().toLocaleString("id-ID");
+
+          if (isAppOnline()) {
+            inspectionList = inspectionList.map(item => item.uid === rec.uid
+              ? { ...item, status: statusDecision, komentarSh: comment, waktuResponSh: nowResp }
+              : item
+            );
+            writeState("inspection_list", inspectionList);
+            try {
+              fetch(GAS_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({
+                  action: "approve",
+                  id: activeUser.sn,
+                  data: { uid: rec.uid, status: statusDecision, komentar: comment }
+                })
+              }).catch(() => {});
+            } catch (_) {}
+            showToast(`✅ Laporan ${rec.uid} diperbarui menjadi ${statusDecision}`);
+          } else {
+            enqueueOfflineAction({
+              kind: "inspeksi_approve",
+              payload: { uid: rec.uid, status: statusDecision, komentar: comment, waktuResponSh: nowResp }
+            });
+            showToast("📦 Offline: Keputusan approval SH masuk antrean HP");
+          }
+          onBack();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 7. LEAD OF MINE PORTAL & SECTION HEAD PORTAL
+    // =========================================================================
+    function setLeadReportFilter(mode) {
+      leadReportFilter = mode;
+      const onCls = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow cursor-pointer transition";
+      const offCls = "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 hover:text-white cursor-pointer transition";
+
+      document.getElementById("leadFilterAll").className = mode === "ALL" ? onCls : offCls;
+      document.getElementById("leadFilterCreated").className = mode === "CREATED" ? onCls : offCls;
+      document.getElementById("leadFilterResponded").className = mode === "RESPONDED" ? onCls : offCls;
+      renderLeadReportsPortal();
+    }
+
+    function renderLeadReportsPortal(detailUid = null) {
+      if (!activeUser) return;
+      const host = document.getElementById("leadReportListHost");
+      if (!host) return;
+
+      const mine = inspectionList.filter(r => r.sn.toUpperCase() === activeUser.sn.toUpperCase());
+      document.getElementById("leadStatTotal").textContent = mine.length;
+      document.getElementById("leadStatPending").textContent = mine.filter(r => r.status === "Pending SH").length;
+      document.getElementById("leadStatApproved").textContent = mine.filter(r => r.status === "Approved").length;
+      document.getElementById("leadStatRejected").textContent = mine.filter(r => r.status === "Rejected").length;
+
+      if (detailUid) {
+        const target = mine.find(r => r.uid === detailUid);
+        if (target) {
+          renderInspectionDetailView(host, target, () => renderLeadReportsPortal(null));
+          return;
         }
       }
-    }
 
-    // AUTO REFRESH DASHBOARD
-    const AUTO_REFRESH_MS = 45000;
-    let autoRefreshTimer = null;
+      let list = mine;
+      if (leadReportFilter === "CREATED") list = mine.filter(r => r.status === "Pending SH");
+      if (leadReportFilter === "RESPONDED") list = mine.filter(r => r.status === "Approved" || r.status === "Rejected");
 
-    function isDashboardActive() {
-      const dashVisible = !document.getElementById("viewDash").classList.contains("hidden");
-      return document.visibilityState === "visible" && navigator.onLine && dashVisible && !isRecording;
-    }
-
-    function startAutoRefresh() {
-      stopAutoRefresh();
-      autoRefreshTimer = setInterval(() => {
-        if (isDashboardActive()) {
-          fetchMasterAndRoster();
-        }
-      }, AUTO_REFRESH_MS);
-    }
-
-    function stopAutoRefresh() {
-      if (autoRefreshTimer) {
-        clearInterval(autoRefreshTimer);
-        autoRefreshTimer = null;
+      if (list.length === 0) {
+        host.innerHTML = `<div class="bg-slate-900/70 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">
+          Belum ada laporan inspeksi pada filter ini.
+        </div>`;
+        return;
       }
+
+      host.innerHTML = list.map(r => `
+        <div
+          data-lead-uid="${escapeHtml(r.uid)}"
+          class="bg-slate-900/80 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-500/50 rounded-xl p-4 transition cursor-pointer space-y-2"
+        >
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div>
+              <span class="text-xs sm:text-sm font-black text-white">${escapeHtml(r.jenis)}</span>
+              <span class="text-xs text-slate-400"> • ${escapeHtml(r.area || "-")}</span>
+            </div>
+            ${renderShApprovalBadge(r.status)}
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400">
+            <span>Dibuat: <b class="text-slate-200">${escapeHtml(r.tanggal)}</b> (Shift ${escapeHtml(r.shift)}) • SH Approval: <b class="text-cyan-300">${escapeHtml(resolveSectionHeadLabel(r.snSh))}</b></span>
+            <span>Nilai: <b class="text-amber-300 text-xs">${escapeHtml(r.nilai)}</b></span>
+          </div>
+          ${r.komentarSh
+            ? `<div class="bg-slate-950 border border-emerald-500/30 rounded-lg px-3 py-2 text-xs text-emerald-200">
+                 <span class="font-bold text-emerald-400">Respon SH:</span> ${escapeHtml(r.komentarSh)}
+               </div>`
+            : `<p class="text-[11px] text-amber-300/80">Menunggu approval Section Head. Klik untuk detail.</p>`}
+        </div>
+      `).join("");
+
+      host.querySelectorAll("[data-lead-uid]").forEach(el => {
+        el.onclick = () => renderLeadReportsPortal(el.dataset.leadUid);
+      });
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (isDashboardActive()) {
-        fetchMasterAndRoster();
+    function renderShPortal(detailUid = null) {
+      if (!activeUser || activeUser.role !== "SH") return;
+
+      const fDate = document.getElementById("shPortalDate").value || TODAY_STR;
+      const fShift = document.getElementById("shPortalShift").value || "DS";
+
+      const sfRows = fatigueRoster.filter(r => r.date === fDate && r.shift === fShift);
+      let sudah = 0;
+      const tbody = document.getElementById("shSfTableBody");
+      tbody.innerHTML = "";
+
+      if (sfRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada data Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
+      } else {
+        sfRows.forEach(r => {
+          const isDone = r.status === "SUDAH";
+          if (isDone) sudah++;
+
+          const badge = isDone
+            ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-md font-bold">SUDAH</span>`
+            : `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-md font-bold">BELUM</span>`;
+
+          const ev = r.evidence && String(r.evidence).startsWith("http")
+            ? `<a href="${escapeHtml(r.evidence)}" target="_blank" rel="noopener" class="text-sky-400 hover:underline font-semibold">Buka Audio</a>`
+            : `<span class="text-slate-400">${escapeHtml(r.evidence || "-")}</span>`;
+
+          tbody.innerHTML += `
+            <tr class="border-b border-slate-800/80 hover:bg-slate-900/50">
+              <td class="p-2.5">
+                <span class="font-bold text-white block">${escapeHtml(r.namaPengawas)}</span>
+                <span class="font-mono text-[10px] text-amber-300">${escapeHtml(r.snPengawas)}</span>
+              </td>
+              <td class="p-2.5 text-slate-300">
+                ${r.idUnit ? `<b>${escapeHtml(r.idUnit)}</b> • ${escapeHtml(r.namaOperator)}` : "-"}
+              </td>
+              <td class="p-2.5 text-center font-bold ${r.sesuai === "YA" ? "text-emerald-400" : (r.sesuai === "TIDAK" ? "text-rose-400" : "text-slate-500")}">
+                ${escapeHtml(r.sesuai || "-")}
+              </td>
+              <td class="p-2.5 text-center">${badge}</td>
+              <td class="p-2.5">${ev}</td>
+            </tr>
+          `;
+        });
+      }
+
+      const total = sfRows.length;
+      const belum = total - sudah;
+      const persen = total > 0 ? Math.round((sudah / total) * 100) : 0;
+
+      document.getElementById("shSfTotal").textContent = total;
+      document.getElementById("shSfSudah").textContent = sudah;
+      document.getElementById("shSfBelum").textContent = belum;
+      document.getElementById("shSfPersen").textContent = `${persen}%`;
+
+      const pending = inspectionList.filter(r => r.status === "Pending SH");
+      const approved = inspectionList.filter(r => r.status === "Approved");
+      document.getElementById("shInspPendingBadge").textContent = pending.length;
+      document.getElementById("shInspApprovedBadge").textContent = approved.length;
+
+      const host = document.getElementById("shInspApprovalHost");
+      if (detailUid) {
+        const target = inspectionList.find(r => r.uid === detailUid);
+        if (target) {
+          renderInspectionDetailView(host, target, () => renderShPortal(null));
+          return;
+        }
+      }
+
+      const ordered = [...pending, ...inspectionList.filter(r => r.status !== "Pending SH")];
+      if (ordered.length === 0) {
+        host.innerHTML = `<p class="text-xs text-slate-400">Belum ada laporan inspeksi.</p>`;
+        return;
+      }
+
+      host.innerHTML = `
+        <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr>
+                <th class="p-2.5 border-b border-slate-700">PELAPOR</th>
+                <th class="p-2.5 border-b border-slate-700">INSPEKSI &amp; LOKASI</th>
+                <th class="p-2.5 border-b border-slate-700 text-center">NILAI</th>
+                <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
+                <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ordered.map(r => `
+                <tr
+                  data-sh-uid="${escapeHtml(r.uid)}"
+                  class="border-b border-slate-800 hover:bg-slate-800/60 transition cursor-pointer"
+                >
+                  <td class="p-2.5">
+                    <span class="font-bold text-white block">${escapeHtml(r.namaPelapor)}</span>
+                    <span class="font-mono text-[10px] text-slate-400">${escapeHtml(r.sn)} • ${escapeHtml(r.tanggal)} (${escapeHtml(r.shift)})</span>
+                  </td>
+                  <td class="p-2.5">
+                    <span class="font-bold text-amber-300 block">${escapeHtml(r.jenis)}</span>
+                    <span class="text-[11px] text-slate-300">${escapeHtml(r.area || "-")}</span>
+                  </td>
+                  <td class="p-2.5 text-center font-black text-white">${escapeHtml(r.nilai)}</td>
+                  <td class="p-2.5 text-cyan-300 font-medium">${escapeHtml(resolveSectionHeadLabel(r.snSh))}</td>
+                  <td class="p-2.5 text-center">${renderShApprovalBadge(r.status)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      host.querySelectorAll("[data-sh-uid]").forEach(el => {
+        el.onclick = () => renderShPortal(el.dataset.shUid);
+      });
+    }
+
+    // =========================================================================
+    // 8. OFFLINE QUEUE SYNC & BOOTSTRAP
+    // =========================================================================
+    function syncOfflineQueue() {
+      if (!isAppOnline()) {
+        showToast("Masih dalam mode OFFLINE.");
+        return;
+      }
+      if (offlineQueueList.length === 0) {
+        showToast("Tidak ada antrean offline.");
+        return;
+      }
+
+      offlineQueueList.forEach(item => {
+        if (item.kind === "fatigue") {
+          applyFatigueEntryToState(item.payload);
+        } else if (item.kind === "inspeksi_submit") {
+          saveInspectionRecord(item.payload);
+        } else if (item.kind === "inspeksi_approve") {
+          inspectionList = inspectionList.map(r => r.uid === item.payload.uid
+            ? {
+                ...r,
+                status: item.payload.status,
+                komentarSh: item.payload.komentar || "",
+                waktuResponSh: item.payload.waktuResponSh || new Date().toLocaleString("id-ID")
+              }
+            : r
+          );
+          writeState("inspection_list", inspectionList);
+        }
+      });
+
+      offlineQueueList = [];
+      writeState("offline_queue_list", []);
+      updateOfflineQueueUI();
+
+      if (idbHandle) {
+        try {
+          const tx = idbHandle.transaction("queue", "readwrite");
+          tx.objectStore("queue").clear();
+        } catch (_) {}
+      }
+
+      switchMainTab(currentTab);
+      showToast("✅ Antrean offline berhasil disinkronkan!");
+    }
+
+    window.addEventListener("online", () => {
+      syncNetworkBadges();
+      if (simOnline && offlineQueueList.length > 0) {
+        syncOfflineQueue();
       }
     });
+    window.addEventListener("offline", syncNetworkBadges);
 
-    updateOnlineStatus();
-    updateQueueCount();
-    fetchMasterAndRoster();
-    startAutoRefresh();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    initIndexedDb();
+    populateLoginDatalist();
+    syncNetworkBadges();
+    updateOfflineQueueUI();
+
+    if (activeUser && activeUser.sn) {
+      const inp = document.getElementById("loginSnInput");
+      if (inp) inp.value = activeUser.sn;
+      activateUserSession(activeUser.sn);
+    }
   </script>
 </body>
 </html>
