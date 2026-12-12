@@ -1,4 +1,4 @@
-const CACHE_NAME = "sandi-fatigue-inspeksi-v14";
+const CACHE_NAME = "sandi-fatigue-inspeksi-v15";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
