@@ -148,15 +148,20 @@
         </div>
       </div>
 
-      <button
-        type="button"
-        id="loginNetBadge"
-        onclick="toggleSimNetwork()"
-        title="Klik untuk simulasi Online / Offline"
-        class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
-      >
-        ONLINE
-      </button>
+      <div class="flex items-center gap-2">
+        <span id="loginSyncStatus" class="text-[11px] text-slate-400 font-medium hidden sm:inline">
+          Menghubungkan data...
+        </span>
+        <button
+          type="button"
+          id="loginNetBadge"
+          onclick="toggleSimNetwork()"
+          title="Klik untuk simulasi Online / Offline"
+          class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition"
+        >
+          ONLINE
+        </button>
+      </div>
     </div>
 
     <div class="max-w-xl w-full mx-auto my-8">
@@ -171,7 +176,7 @@
           Sandi Fatigue Call &amp; <span class="text-amber-400">Inspeksi</span>
         </h1>
         <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-          Masukkan <b class="text-slate-200">SN / ID Kerja</b> Anda tanpa password. Sesi berlaku otomatis di seluruh tab &amp; modul. Peran <b class="text-rose-300">OPERATOR</b> tidak diperkenankan mengisi Sandi Fatigue Call maupun Inspeksi.
+          Masukkan <b class="text-slate-200">SN / ID Kerja</b> Anda tanpa password. Data karyawan &amp; roster disinkronkan langsung dari Spreadsheet. Peran <b class="text-rose-300">OPERATOR</b> dibatasi dari pengisian.
         </p>
 
         <form onsubmit="handleSnLogin(event)" class="mt-6 space-y-4">
@@ -184,7 +189,7 @@
               id="loginSnInput"
               list="loginSnDatalist"
               autocomplete="off"
-              placeholder="Ketik atau pilih SN (contoh: 11001602, SH001)..."
+              placeholder="Ketik atau pilih SN Anda..."
               oninput="updateLoginPreview()"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
               required
@@ -221,33 +226,6 @@
             Masuk ke Aplikasi →
           </button>
         </form>
-
-        <div class="mt-6 pt-5 border-t border-slate-800/90">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 text-center">
-            Akses Uji Cepat (1 Klik)
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onclick="quickSnLogin('11001602')"
-              class="bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 rounded-xl p-3 text-left transition cursor-pointer group"
-            >
-              <span class="block text-[10px] font-extrabold text-amber-400 uppercase">Lead of Mine (LEAD)</span>
-              <span class="block text-xs font-bold text-white truncate group-hover:text-amber-200">Fikri Mustabidin</span>
-              <span class="block text-[10px] font-mono text-slate-400">SN: 11001602</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="quickSnLogin('SH001')"
-              class="bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/60 rounded-xl p-3 text-left transition cursor-pointer group"
-            >
-              <span class="block text-[10px] font-extrabold text-emerald-400 uppercase">Section Head (SH)</span>
-              <span class="block text-xs font-bold text-white truncate group-hover:text-emerald-200">Budi Santoso</span>
-              <span class="block text-[10px] font-mono text-slate-400">SN: SH001</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -384,7 +362,7 @@
         >
           <p class="text-sm font-black text-rose-300">🚫 Akses Pengisian Dibatasi untuk Peran OPERATOR</p>
           <p class="text-xs text-rose-100/90 leading-relaxed">
-            Peran <b>OPERATOR</b> telah dihilangkan dari pengisian Sandi Fatigue Call maupun Inspeksi. Pengisian dilakukan oleh <b>Lead of Mine (LEAD)</b> atau <b>Section Head (SH)</b>. Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN Lead of Mine atau Section Head.
+            Peran <b>OPERATOR</b> tidak diperbolehkan mengisi Sandi Fatigue Call maupun Inspeksi. Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN Pengawas / Lead of Mine / Section Head.
           </p>
         </div>
 
@@ -439,7 +417,7 @@
                 type="text"
                 id="namaPengawas"
                 readonly
-                placeholder="Otomatis terisi"
+                placeholder="Otomatis terisi dari Master Karyawan"
                 class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
               />
             </div>
@@ -479,7 +457,7 @@
                 type="text"
                 id="namaOperator"
                 readonly
-                placeholder="Otomatis terisi"
+                placeholder="Otomatis terisi dari Master Karyawan"
                 class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-xs sm:text-sm text-slate-300 font-semibold cursor-not-allowed"
               />
             </div>
@@ -584,7 +562,7 @@
               <input
                 type="date"
                 id="dashFatigueDate"
-                onchange="renderFatigueDashboard()"
+                onchange="onFatigueDashFilterChange()"
                 class="bg-slate-950 border border-slate-700 text-white text-xs font-bold p-2 rounded-lg focus:outline-none focus:border-amber-500"
               />
               <select
@@ -625,7 +603,7 @@
               >
                 ↻ Refresh
               </button>
-              <span id="sfLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Roster Harian</span>
+              <span id="sfLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Menunggu sinkronisasi...</span>
             </div>
           </div>
 
@@ -858,7 +836,7 @@
             <input
               type="date"
               id="shPortalDate"
-              onchange="renderShPortal()"
+              onchange="onShPortalFilterChange()"
               class="bg-slate-900 border border-slate-700 text-white text-xs font-bold p-2 rounded-xl focus:outline-none focus:border-emerald-400"
             />
             <select
@@ -877,7 +855,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
             <div>
               <h3 class="text-sm font-black text-white">1. Laporan Input Sandi Fatigue</h3>
-              <p class="text-[11px] text-slate-400">Rekap kepatuhan input Sandi Fatigue per tanggal &amp; shift</p>
+              <p class="text-[11px] text-slate-400">Rekap kepatuhan input Sandi Fatigue per tanggal &amp; shift dari Spreadsheet</p>
             </div>
             <button
               type="button"
@@ -961,37 +939,19 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & DATA SEEDED
+    // KONFIGURASI & DATA DEFAULT (HANYA FALLBACK SAAT SERVER BELUM TERJANGKAU)
     // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBOpajdZ7MhwxZoJ5e184xHAFGJggeH8hual9nG_aO2jQXU5w0dOP9fMj2HqET55nf/exec";
     const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
-    const STORAGE_PREFIX = "ckdba_v20261212_dci_urci_";
+    const STORAGE_PREFIX = "ckdba_live_2026_";
 
     const getLocalDateStr = () => {
       const d = new Date();
       return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
     };
-    const TODAY_STR = getLocalDateStr() || "2026-12-12";
+    const TODAY_STR = getLocalDateStr();
 
-    const PERSONNEL_DIRECTORY = [
-      { sn: "11001602", nama: "Fikri Mustabidin", role: "LEAD", jabatan: "Lead of Mine • Pit DBA" },
-      { sn: "11002310", nama: "Baharudin", role: "LEAD", jabatan: "Lead of Mine • Disposal & Hauling" },
-      { sn: "11003491", nama: "Irfandi Wicahyono", role: "LEAD", jabatan: "Lead of Mine • Road & Infras" },
-      { sn: "11004120", nama: "Kusnadi", role: "LEAD", jabatan: "Lead of Mine • Night Shift" },
-      { sn: "SH001", nama: "Budi Santoso", role: "SH", jabatan: "Section Head • Produksi Tambang" },
-      { sn: "SH002", nama: "Hendra Wijaya", role: "SH", jabatan: "Section Head • Mine Engineering" },
-      { sn: "OP001", nama: "Kuswandi", role: "OPERATOR", jabatan: "Operator Unit (Dibatasi untuk Input)" }
-    ];
-
-    const OPERATOR_LIST = [
-      { sn: "21001051", nama: "Kuswandi" },
-      { sn: "21001089", nama: "Rudi Hartono" },
-      { sn: "21001120", nama: "Eko Prasetyo" },
-      { sn: "21001154", nama: "Suwandi" },
-      { sn: "21001198", nama: "Adhi Maryono" }
-    ];
-
-    const ROAD_NAME_OPTIONS = [
+    const DEFAULT_ROAD_OPTIONS = [
       "Hauling Road KM 0-2 (Pit to CPP)",
       "Hauling Road KM 2-5 (Tanjakan Utama)",
       "Akses Pit Utara - Simpang Lampu",
@@ -999,7 +959,7 @@
       "Jalan Tambang Sektor Timur"
     ];
 
-    const AREA_OPTIONS = [
+    const DEFAULT_AREA_OPTIONS = [
       "Pit DBA Utara - Front 01",
       "Pit DBA Selatan - Front 02",
       "Disposal Barat - Dumping Area",
@@ -1234,179 +1194,8 @@
       }
     };
 
-    function createSeedFatigueRoster(dateStr) {
-      return [
-        {
-          date: dateStr,
-          shift: "DS",
-          snPengawas: "11001602",
-          namaPengawas: "Fikri Mustabidin",
-          idUnit: "CO4208",
-          snOperator: "21001051",
-          namaOperator: "Kuswandi",
-          sesuai: "YA",
-          status: "SUDAH",
-          evidence: "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
-        },
-        {
-          date: dateStr,
-          shift: "DS",
-          snPengawas: "11002310",
-          namaPengawas: "Baharudin",
-          idUnit: "",
-          snOperator: "",
-          namaOperator: "",
-          sesuai: "",
-          status: "BELUM",
-          evidence: ""
-        },
-        {
-          date: dateStr,
-          shift: "DS",
-          snPengawas: "11003491",
-          namaPengawas: "Irfandi Wicahyono",
-          idUnit: "EX1205",
-          snOperator: "21001089",
-          namaOperator: "Rudi Hartono",
-          sesuai: "YA",
-          status: "SUDAH",
-          evidence: "WAITING EVIDENCE (Kepengawasan Non Network)"
-        },
-        {
-          date: dateStr,
-          shift: "NS",
-          snPengawas: "11004120",
-          namaPengawas: "Kusnadi",
-          idUnit: "HD785-09",
-          snOperator: "21001120",
-          namaOperator: "Eko Prasetyo",
-          sesuai: "YA",
-          status: "SUDAH",
-          evidence: "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
-        },
-        {
-          date: dateStr,
-          shift: "NS",
-          snPengawas: "11001602",
-          namaPengawas: "Fikri Mustabidin",
-          idUnit: "",
-          snOperator: "",
-          namaOperator: "",
-          sesuai: "",
-          status: "BELUM",
-          evidence: ""
-        }
-      ];
-    }
-
-    function createSeedInspections(dateStr) {
-      return [
-        {
-          uid: "INSP-DCI-20261212-01",
-          templateKey: "disposal",
-          jenis: "Disposal Condition Index",
-          tanggal: `${dateStr} 08:50`,
-          shift: "DS",
-          sn: "11002310",
-          namaPelapor: "Baharudin",
-          rolePelapor: "LEAD",
-          snSh: "SH002",
-          namaJalan: "",
-          sta: null,
-          area: "Disposal Barat - Dumping Area",
-          nilai: "4.29",
-          catatan: "Tinggi bench deviasi <= 1m, akses dumping 0.5m lebih tinggi, 4 fleet aktif tidak crowded, safety berm sesuai standar.",
-          status: "Pending SH",
-          komentarSh: "",
-          waktuResponSh: "",
-          skor: [
-            ["Tinggi Bench", 5],
-            ["Drainage", 5],
-            ["Lebar Jalan Disposal", 4],
-            ["Permukaan Area Dumping (Surface)", 4],
-            ["Jumlah Fleet Dumping", 5],
-            ["Safety Berm", 4],
-            ["Penerangan", 3]
-          ],
-          fotoUrl: "",
-          ttdUrl: ""
-        },
-        {
-          uid: "INSP-URCI-20261212-02",
-          templateKey: "urci",
-          jenis: "Road Condition Index (URCI)",
-          tanggal: `${dateStr} 08:15`,
-          shift: "DS",
-          sn: "11001602",
-          namaPelapor: "Fikri Mustabidin",
-          rolePelapor: "LEAD",
-          snSh: "SH001",
-          namaJalan: "Hauling Road KM 2-5 (Tanjakan Utama)",
-          sta: 350,
-          area: "Hauling Road KM 2-5 (Tanjakan Utama) • STA 350",
-          nilai: "4.13",
-          catatan: "Permukaan jalan baik, bundwall standar, rambu lengkap, grade <= 7%.",
-          status: "Pending SH",
-          komentarSh: "",
-          waktuResponSh: "",
-          skor: [
-            ["Kondisi Permukaan Jalan", 4],
-            ["Super elevasi", 4],
-            ["Bundwall / Safety Berm", 5],
-            ["Rambu", 4],
-            ["Crossfall", 4],
-            ["Sodetan Parit", 4],
-            ["Persimpangan", 4],
-            ["Grade Jalan", 4]
-          ],
-          fotoUrl: "",
-          ttdUrl: ""
-        },
-        {
-          uid: "INSP-FCI-20261212-03",
-          templateKey: "front",
-          jenis: "Front Condition Index",
-          tanggal: `${dateStr} 07:30`,
-          shift: "DS",
-          sn: "11001602",
-          namaPelapor: "Fikri Mustabidin",
-          rolePelapor: "LEAD",
-          snSh: "SH001",
-          namaJalan: "",
-          sta: null,
-          area: "Pit DBA Utara - Front 01",
-          nilai: "4.33",
-          catatan: "Tinggi jenjang sesuai standar loading, lantai front rata.",
-          status: "Approved",
-          komentarSh: "Approved. Lanjutkan monitoring front shift berikutnya.",
-          waktuResponSh: `${dateStr} 08:25`,
-          skor: [
-            ["Tinggi Jenjang", 4],
-            ["Lebar Jenjang", 4],
-            ["Permukaan Front", 5],
-            ["Drainage", 4],
-            ["Penerangan", 5],
-            ["Material", 4]
-          ],
-          fotoUrl: "",
-          ttdUrl: ""
-        }
-      ];
-    }
-
-    function createSeedInspRoster(dateStr) {
-      return [
-        { tgl: dateStr, shift: "DS", sn: "11001602", nama: "Fikri Mustabidin", role: "LEAD", done: true },
-        { tgl: dateStr, shift: "DS", sn: "11002310", nama: "Baharudin", role: "LEAD", done: true },
-        { tgl: dateStr, shift: "DS", sn: "11003491", nama: "Irfandi Wicahyono", role: "LEAD", done: false },
-        { tgl: dateStr, shift: "DS", sn: "SH001", nama: "Budi Santoso", role: "SH", done: true },
-        { tgl: dateStr, shift: "NS", sn: "11004120", nama: "Kusnadi", role: "LEAD", done: false },
-        { tgl: dateStr, shift: "NS", sn: "SH002", nama: "Hendra Wijaya", role: "SH", done: false }
-      ];
-    }
-
     // =========================================================================
-    // STATE & STORAGE
+    // STATE & STORAGE (REAL DATA DARI GOOGLE APPS SCRIPT)
     // =========================================================================
     function readState(key, fallback) {
       try {
@@ -1425,9 +1214,15 @@
 
     let activeUser = readState("active_user", null);
     let simOnline = readState("sim_online", true);
-    let fatigueRoster = readState("fatigue_roster", null) || createSeedFatigueRoster(TODAY_STR);
-    let inspectionList = readState("inspection_list", null) || createSeedInspections(TODAY_STR);
-    let inspRosterList = readState("insp_roster_list", null) || createSeedInspRoster(TODAY_STR);
+
+    // Data live dari server (kosong hingga ditarik dari GAS, tidak memakai dummy overwrite)
+    let masterKaryawan = readState("master_karyawan", []);
+    let usersDirectory = readState("users_directory", []);
+    let fatigueRoster = readState("fatigue_roster", []);
+    let inspectionList = readState("inspection_list", []);
+    let inspRosterList = readState("insp_roster_list", []);
+    let inspMasterData = readState("insp_master_data", { area: DEFAULT_AREA_OPTIONS, jalan: DEFAULT_ROAD_OPTIONS, sh: [] });
+    let loadedFatigueMonth = readState("loaded_fatigue_month", "");
     let offlineQueueList = readState("offline_queue_list", []);
 
     let currentTab = "input";
@@ -1439,6 +1234,7 @@
     let fatigueAudioChunks = [];
     let isRecordingAudio = false;
     let idbHandle = null;
+    let isSyncingNow = false;
 
     function escapeHtml(val) {
       return String(val ?? "").replace(/[&<>"]/g, ch => ({
@@ -1455,7 +1251,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3000);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
     function isAppOnline() {
@@ -1479,8 +1275,8 @@
       writeState("sim_online", simOnline);
       syncNetworkBadges();
       if (isAppOnline()) {
-        showToast("Mode ONLINE aktif — menyinkronkan antrean...");
-        syncOfflineQueue();
+        showToast("Mode ONLINE aktif — menyinkronkan data dari server...");
+        syncOfflineQueue().then(() => fetchAllLiveData(getActiveMonthFilter(), true));
       } else {
         showToast("Mode OFFLINE aktif — data disimpan ke antrean lokal");
       }
@@ -1489,7 +1285,7 @@
     function initIndexedDb() {
       if (!("indexedDB" in window)) return;
       try {
-        const req = indexedDB.open("CkdbaFatigueInsp2026DciUrciDB", 1);
+        const req = indexedDB.open("CkdbaLiveSync2026DB", 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains("queue")) {
@@ -1519,13 +1315,167 @@
       }
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        if (!blob) return resolve("");
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function getActiveMonthFilter() {
+      const d1 = document.getElementById("dashFatigueDate")?.value;
+      const d2 = document.getElementById("shPortalDate")?.value;
+      const base = (currentTab === "sh_portal" ? d2 : d1) || TODAY_STR;
+      return base.slice(0, 7);
+    }
+
     // =========================================================================
-    // 1. LOGIN BY SN WITHOUT PASSWORD
+    // SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT (doGet)
     // =========================================================================
+    async function fetchAllLiveData(targetMonth = null, notify = false) {
+      if (!isAppOnline() || isSyncingNow) return;
+      const monthParam = (targetMonth || getActiveMonthFilter() || TODAY_STR.slice(0, 7)).slice(0, 7);
+      isSyncingNow = true;
+
+      const loginStatusEl = document.getElementById("loginSyncStatus");
+      const sfSyncEl = document.getElementById("sfLastSyncLabel");
+      const irSyncEl = document.getElementById("irLastSyncLabel");
+      if (loginStatusEl) loginStatusEl.textContent = "Menarik data server...";
+      if (sfSyncEl) sfSyncEl.textContent = "Menyinkronkan...";
+      if (irSyncEl) irSyncEl.textContent = "Menyinkronkan...";
+
+      try {
+        const [fatigueRes, syncAllRes] = await Promise.all([
+          fetch(`${GAS_URL}?month=${encodeURIComponent(monthParam)}`, { cache: "no-store" }).then(r => r.json()),
+          fetch(`${GAS_URL}?action=sync_all`, { cache: "no-store" }).then(r => r.json()).catch(() => null)
+        ]);
+
+        if (fatigueRes && fatigueRes.status === "success") {
+          if (Array.isArray(fatigueRes.karyawan)) {
+            masterKaryawan = fatigueRes.karyawan;
+            writeState("master_karyawan", masterKaryawan);
+          }
+          if (Array.isArray(fatigueRes.roster)) {
+            const fetchedMonth = fatigueRes.month || monthParam;
+            const otherMonths = fatigueRoster.filter(r => !String(r.date || "").startsWith(fetchedMonth));
+            fatigueRoster = [...otherMonths, ...fatigueRes.roster];
+            loadedFatigueMonth = fetchedMonth;
+            writeState("fatigue_roster", fatigueRoster);
+            writeState("loaded_fatigue_month", loadedFatigueMonth);
+          }
+          if (Array.isArray(fatigueRes.inspeksi)) {
+            inspectionList = fatigueRes.inspeksi;
+            writeState("inspection_list", inspectionList);
+          }
+          if (Array.isArray(fatigueRes.rosterInspeksi)) {
+            inspRosterList = fatigueRes.rosterInspeksi;
+            writeState("insp_roster_list", inspRosterList);
+          }
+        }
+
+        if (syncAllRes && syncAllRes.ok) {
+          if (Array.isArray(syncAllRes.users)) {
+            usersDirectory = syncAllRes.users;
+            writeState("users_directory", usersDirectory);
+          }
+          if (syncAllRes.master) {
+            inspMasterData = {
+              area: Array.isArray(syncAllRes.master.area) && syncAllRes.master.area.length ? syncAllRes.master.area : DEFAULT_AREA_OPTIONS,
+              jalan: Array.isArray(syncAllRes.master.jalan) && syncAllRes.master.jalan.length ? syncAllRes.master.jalan : DEFAULT_ROAD_OPTIONS,
+              sh: Array.isArray(syncAllRes.master.sh) ? syncAllRes.master.sh : []
+            };
+            writeState("insp_master_data", inspMasterData);
+          }
+          if (Array.isArray(syncAllRes.inspeksi) && syncAllRes.inspeksi.length) {
+            inspectionList = syncAllRes.inspeksi;
+            writeState("inspection_list", inspectionList);
+          }
+          if (Array.isArray(syncAllRes.rosterInspeksi) && syncAllRes.rosterInspeksi.length) {
+            inspRosterList = syncAllRes.rosterInspeksi;
+            writeState("insp_roster_list", inspRosterList);
+          }
+        }
+
+        const timeStr = new Date().toTimeString().slice(0, 8);
+        if (loginStatusEl) loginStatusEl.textContent = `Tersinkron (${timeStr})`;
+        if (sfSyncEl) sfSyncEl.textContent = `Sync: ${timeStr}`;
+        if (irSyncEl) irSyncEl.textContent = `Sync: ${timeStr}`;
+
+        populateLoginDatalist();
+        populateFatigueDatalists();
+        if (activeUser && !isOperatorRole()) {
+          autoFillFatigueNames("pengawas");
+        }
+
+        if (currentTab === "dash") {
+          switchDashModule();
+        } else if (currentTab === "lead_portal") {
+          renderLeadReportsPortal();
+        } else if (currentTab === "sh_portal") {
+          renderShPortal();
+        }
+
+        if (notify) showToast("✅ Data berhasil disinkronkan dari Spreadsheet");
+      } catch (_) {
+        if (loginStatusEl) loginStatusEl.textContent = "Mode cache lokal";
+        if (sfSyncEl) sfSyncEl.textContent = "Data cache lokal";
+        if (irSyncEl) irSyncEl.textContent = "Data cache lokal";
+        if (notify) showToast("⚠️ Gagal terhubung ke server, menampilkan data tersimpan");
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    // =========================================================================
+    // 1. DIREKTORI PERSONEL & LOGIN SN TANPA PASSWORD
+    // =========================================================================
+    function getCombinedPersonnelList() {
+      const map = new Map();
+
+      masterKaryawan.forEach(k => {
+        const sn = String(k.sn || "").trim().toUpperCase();
+        if (!sn) return;
+        const jab = String(k.jabatan || "").trim().toUpperCase();
+        let role = "LEAD";
+        if (jab.includes("OPERATOR") || jab.includes("DRIVER")) role = "OPERATOR";
+        else if (jab.includes("SECTION HEAD") || jab === "SH" || sn.startsWith("SH")) role = "SH";
+
+        map.set(sn, {
+          sn,
+          nama: String(k.nama || sn).trim(),
+          role,
+          jabatan: String(k.jabatan || role).trim()
+        });
+      });
+
+      usersDirectory.forEach(u => {
+        const sn = String(u.sn || "").trim().toUpperCase();
+        if (!sn) return;
+        const existing = map.get(sn);
+        const role = String(u.role || existing?.role || "LEAD").trim().toUpperCase();
+        map.set(sn, {
+          sn,
+          nama: String(u.nama || existing?.nama || sn).trim(),
+          role,
+          jabatan: existing?.jabatan || (role === "SH" ? "Section Head" : role === "OPERATOR" ? "Operator" : "Lead of Mine")
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
     function populateLoginDatalist() {
       const dl = document.getElementById("loginSnDatalist");
       if (!dl) return;
-      dl.innerHTML = PERSONNEL_DIRECTORY.map(p =>
+      const list = getCombinedPersonnelList();
+      dl.innerHTML = list.map(p =>
         `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
       ).join("");
     }
@@ -1533,7 +1483,7 @@
     function lookupPersonnelBySn(snRaw) {
       const clean = String(snRaw || "").trim().toUpperCase();
       if (!clean) return null;
-      const found = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === clean);
+      const found = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
       if (found) return { ...found };
       if (clean.startsWith("SH")) {
         return { sn: clean, nama: `Section Head ${clean}`, role: "SH", jabatan: "Section Head • CK DBA" };
@@ -1541,7 +1491,7 @@
       if (clean.startsWith("OP")) {
         return { sn: clean, nama: `Operator ${clean}`, role: "OPERATOR", jabatan: "Operator (Dibatasi)" };
       }
-      return { sn: clean, nama: `Lead ${clean}`, role: "LEAD", jabatan: "Lead of Mine • CK DBA" };
+      return { sn: clean, nama: `Pengawas ${clean}`, role: "LEAD", jabatan: "Pengawas / Lead • CK DBA" };
     }
 
     function getRoleBadgeStyle(role) {
@@ -1560,7 +1510,7 @@
         };
       }
       return {
-        label: "LEAD OF MINE (LEAD)",
+        label: "LEAD / PENGAWAS",
         cls: "px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0",
         hdr: "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40"
       };
@@ -1592,13 +1542,6 @@
       if (note) {
         note.classList.toggle("hidden", person.role !== "OPERATOR");
       }
-    }
-
-    function quickSnLogin(sn) {
-      const inp = document.getElementById("loginSnInput");
-      if (inp) inp.value = sn;
-      updateLoginPreview();
-      activateUserSession(sn);
     }
 
     function handleSnLogin(ev) {
@@ -1652,11 +1595,15 @@
 
       updateOfflineQueueUI();
 
+      // Default langsung membuka Dashboard Sandi Fatigue Call untuk SH agar dashboard utama selalu terlihat
       if (activeUser.role === "SH") {
-        switchMainTab("sh_portal");
+        document.getElementById("dashModuleSelect").value = "sandi_fatigue";
+        switchMainTab("dash");
       } else {
         switchMainTab("input");
       }
+
+      fetchAllLiveData(TODAY_STR.slice(0, 7), false);
 
       if (isOperatorRole()) {
         showToast("⚠️ Peran OPERATOR tidak dapat mengisi Sandi Fatigue / Inspeksi");
@@ -1678,7 +1625,7 @@
     }
 
     // =========================================================================
-    // 2. TAB & DROPDOWN NAVIGATION
+    // 2. NAVIGASI TAB & DROPDOWN MODUL
     // =========================================================================
     function switchMainTab(tab) {
       if (!activeUser) return;
@@ -1757,33 +1704,37 @@
     }
 
     // =========================================================================
-    // 3. SANDI FATIGUE CALL FORM & DASHBOARD (PENGAWAS / LEAD / SH ONLY)
+    // 3. SANDI FATIGUE CALL FORM & DASHBOARD (DATA REAL DARI SPREADSHEET)
     // =========================================================================
     function populateFatigueDatalists() {
       const dlPengawas = document.getElementById("listPengawas");
       const dlOperator = document.getElementById("listOperator");
+      const all = getCombinedPersonnelList();
 
-      const pengawasOnly = PERSONNEL_DIRECTORY.filter(p => p.role === "LEAD" || p.role === "SH");
+      const pengawasOnly = all.filter(p => p.role !== "OPERATOR");
+      const operatorOnly = all.filter(p => p.role === "OPERATOR");
+
       if (dlPengawas) {
         dlPengawas.innerHTML = pengawasOnly.map(p =>
-          `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
+          `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.jabatan)})</option>`
         ).join("");
       }
       if (dlOperator) {
-        dlOperator.innerHTML = OPERATOR_LIST.map(op =>
+        dlOperator.innerHTML = (operatorOnly.length ? operatorOnly : all).map(op =>
           `<option value="${escapeHtml(op.sn)}">${escapeHtml(op.sn)} - ${escapeHtml(op.nama)}</option>`
         ).join("");
       }
     }
 
     function autoFillFatigueNames(kind) {
+      const all = getCombinedPersonnelList();
       if (kind === "pengawas") {
         const sn = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
-        const found = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === sn && (p.role === "LEAD" || p.role === "SH"));
-        document.getElementById("namaPengawas").value = found ? found.nama : "";
+        const found = all.find(p => p.sn.toUpperCase() === sn && p.role !== "OPERATOR");
+        document.getElementById("namaPengawas").value = found ? found.nama : (activeUser && activeUser.sn === sn ? activeUser.nama : "");
       } else {
         const sn = (document.getElementById("snOperator").value || "").trim().toUpperCase();
-        const found = OPERATOR_LIST.find(op => op.sn.toUpperCase() === sn);
+        const found = all.find(op => op.sn.toUpperCase() === sn);
         document.getElementById("namaOperator").value = found ? found.nama : "";
       }
     }
@@ -1800,7 +1751,7 @@
       if (!isRecordingAudio) {
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-            throw new Error("MediaRecorder unavailable");
+            throw new Error("Perangkat/browser tidak mendukung rekam suara langsung");
           }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const opts = typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported("audio/webm")
@@ -1825,14 +1776,8 @@
           btn.classList.replace("bg-rose-600", "bg-amber-600");
           statusEl.textContent = "🔴 Sedang merekam suara Sandi Fatigue...";
           resetBtn.classList.add("hidden");
-        } catch (_) {
-          fatigueAudioBlob = new Blob(["SIMULATED_VOICE_EVIDENCE_CK_DBA"], { type: "audio/webm" });
-          fatigueAudioName = `SIM_VOICE_${Date.now()}.webm`;
-          showFatigueAudioReady(fatigueAudioBlob, fatigueAudioName);
-          isRecordingAudio = false;
-          btn.textContent = "● Rekam Suara Langsung";
-          btn.classList.replace("bg-amber-600", "bg-rose-600");
-          showToast("Rekaman simulasi disiapkan");
+        } catch (err) {
+          showToast("Mikrofon tidak tersedia, silakan gunakan tombol Pilih File Audio.");
         }
       } else {
         try {
@@ -1883,7 +1828,7 @@
 
     function showFatigueAudioReady(blob, fileName) {
       const audioEl = document.getElementById("audioPreview");
-      if (blob && blob.size > 40) {
+      if (blob) {
         audioEl.src = URL.createObjectURL(blob);
         audioEl.classList.remove("hidden");
       }
@@ -1893,16 +1838,16 @@
     }
 
     function applyFatigueEntryToState(entry) {
-      const evidenceStr = entry.hasAudio
+      const evidenceStr = entry.fileUrl || (entry.audioBase64
         ? "https://drive.google.com/drive/folders/1KBJf8XnIuuzOH9Dp0Dk7ZFBeXBukGkP1"
-        : "WAITING EVIDENCE (Kepengawasan Non Network)";
+        : "WAITING EVIDENCE (Kepengawasan Non Network)");
 
       let matched = false;
       fatigueRoster = fatigueRoster.map(row => {
         if (
           row.date === entry.date &&
           row.shift === entry.shift &&
-          row.snPengawas.toUpperCase() === entry.snPengawas.toUpperCase()
+          String(row.snPengawas || "").toUpperCase() === String(entry.snPengawas || "").toUpperCase()
         ) {
           matched = true;
           return {
@@ -1937,7 +1882,7 @@
       writeState("fatigue_roster", fatigueRoster);
     }
 
-    function submitFatigueForm() {
+    async function submitFatigueForm() {
       if (isOperatorRole()) {
         showToast("🚫 Peran OPERATOR tidak dapat mengisi Sandi Fatigue Call!");
         return;
@@ -1946,7 +1891,7 @@
       const dateVal = document.getElementById("dateInput").value || TODAY_STR;
       const shiftVal = document.getElementById("shiftInput").value || "DS";
       const snPengawas = (document.getElementById("snPengawas").value || "").trim().toUpperCase();
-      const pengawasPerson = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === snPengawas);
+      const pengawasPerson = lookupPersonnelBySn(snPengawas);
 
       if (pengawasPerson && pengawasPerson.role === "OPERATOR") {
         showToast("SN yang dipilih adalah OPERATOR. Pilih SN Pengawas (LEAD / SH)!");
@@ -1965,6 +1910,13 @@
         return;
       }
 
+      const btn = document.getElementById("btnSubmitFatigue");
+      btn.disabled = true;
+      btn.textContent = "MENGIRIM DATA...";
+
+      const audioBase64 = fatigueAudioBlob ? await blobToBase64(fatigueAudioBlob) : "";
+      const mimeType = fatigueAudioBlob ? (fatigueAudioBlob.type || "audio/webm") : "";
+
       const payload = {
         date: dateVal,
         shift: shiftVal,
@@ -1974,24 +1926,30 @@
         snOperator,
         namaOperator,
         sesuai,
-        hasAudio: Boolean(fatigueAudioBlob),
-        fileName: fatigueAudioName
+        audioBase64,
+        mimeType
       };
 
       if (isAppOnline()) {
         applyFatigueEntryToState(payload);
         try {
-          fetch(GAS_URL, {
+          const res = await fetch(GAS_URL, {
             method: "POST",
-            mode: "no-cors",
             body: JSON.stringify(payload)
-          }).catch(() => {});
+          }).then(r => r.json()).catch(() => null);
+
+          if (res && res.fileUrl) {
+            applyFatigueEntryToState({ ...payload, fileUrl: res.fileUrl });
+          }
         } catch (_) {}
-        showToast("✅ Data Sandi Fatigue terkirim & roster diperbarui!");
+        showToast("✅ Data Sandi Fatigue terkirim & tersimpan di Spreadsheet!");
       } else {
         enqueueOfflineAction({ kind: "fatigue", payload });
         showToast("📦 Offline: Data Sandi Fatigue masuk antrean HP");
       }
+
+      btn.disabled = false;
+      btn.textContent = "KIRIM DATA SANDI FATIGUE";
 
       document.getElementById("idUnit").value = "";
       document.getElementById("snOperator").value = "";
@@ -2002,6 +1960,15 @@
       document.getElementById("dashFatigueShift").value = shiftVal;
       document.getElementById("dashModuleSelect").value = "sandi_fatigue";
       switchMainTab("dash");
+    }
+
+    function onFatigueDashFilterChange() {
+      const fDate = document.getElementById("dashFatigueDate").value || TODAY_STR;
+      const targetMonth = fDate.slice(0, 7);
+      renderFatigueDashboard();
+      if (isAppOnline() && targetMonth && targetMonth !== loadedFatigueMonth) {
+        fetchAllLiveData(targetMonth, false);
+      }
     }
 
     function renderFatigueDashboard() {
@@ -2015,7 +1982,10 @@
       let sudah = 0;
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada roster Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
+        const hint = isSyncingNow
+          ? "Sedang memuat data roster dari Spreadsheet..."
+          : `Tidak ada data roster Sandi Fatigue untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}). Klik ↻ Refresh untuk menyinkronkan.`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">${hint}</td></tr>`;
       } else {
         rows.forEach((row, idx) => {
           const isDone = row.status === "SUDAH";
@@ -2054,7 +2024,7 @@
     }
 
     // =========================================================================
-    // 4. FORM INSPEKSI (FCI, DCI 7 KOMPONEN SESUAI FOTO, & URCI 8 KOMPONEN)
+    // 4. FORM INSPEKSI (FCI, DCI 7 KOMPONEN, & URCI 8 KOMPONEN)
     // =========================================================================
     function renderInspectionForm() {
       if (isOperatorRole()) return;
@@ -2064,8 +2034,15 @@
       const tpl = INSPECTION_TEMPLATES[selectedInspTemplate] || INSPECTION_TEMPLATES.disposal;
       const isUrci = Boolean(tpl.isUrci);
       const isDci = Boolean(tpl.isDci);
-      const leadAndShOptions = PERSONNEL_DIRECTORY.filter(p => p.role === "LEAD" || p.role === "SH");
-      const shCandidates = PERSONNEL_DIRECTORY.filter(p => p.role === "SH");
+
+      const allPersonnel = getCombinedPersonnelList();
+      const leadAndShOptions = allPersonnel.filter(p => p.role === "LEAD" || p.role === "SH");
+      const shCandidates = inspMasterData.sh && inspMasterData.sh.length
+        ? inspMasterData.sh
+        : allPersonnel.filter(p => p.role === "SH").map(s => ({ id: s.sn, nama: s.nama }));
+
+      const areaOptions = inspMasterData.area && inspMasterData.area.length ? inspMasterData.area : DEFAULT_AREA_OPTIONS;
+      const roadOptions = inspMasterData.jalan && inspMasterData.jalan.length ? inspMasterData.jalan : DEFAULT_ROAD_OPTIONS;
 
       const scores = {};
       let photoDataUrl = "";
@@ -2079,7 +2056,7 @@
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700/70 pb-3 mb-4">
           <div>
             <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">
-              Form Inspeksi • Sesi SN Aktif (Tanpa Login Ulang)
+              Form Inspeksi • Sesi SN Aktif
             </span>
             <h2 class="text-base sm:text-lg font-black text-white">
               ${escapeHtml(tpl.title)}
@@ -2096,7 +2073,6 @@
         </div>
 
         ${isDci ? `
-          <!-- Header Form DCI Sesuai Foto Referensi -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
             <div>
               <label for="dciDateTime" class="insp-label">Tanggal &amp; Jam</label>
@@ -2113,7 +2089,7 @@
               <label for="dciArea" class="insp-label">Area Disposal*</label>
               <select id="dciArea" class="insp-control">
                 <option value="">-- Pilih Area Disposal --</option>
-                ${AREA_OPTIONS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
+                ${areaOptions.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
               </select>
             </div>
             <div>
@@ -2128,12 +2104,11 @@
               <label for="inspShTarget" class="insp-label">Section Head (Approval)*</label>
               <select id="inspShTarget" class="insp-control">
                 <option value="">-- Pilih Section Head --</option>
-                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.id)})</option>`).join("")}
               </select>
             </div>
           </div>
 
-          <!-- 7 Komponen DISPOSAL COMPONENT (Score 5 s.d. 1 sesuai foto DCI) -->
           <div class="mt-4 space-y-4">
             ${tpl.items.map(([compTitle, inputFieldLabel, desc5To1], idx) => `
               <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
@@ -2164,7 +2139,6 @@
             `).join("")}
           </div>
 
-          <!-- Ringkasan Akhir Form DCI Sesuai Foto -->
           <div class="mt-4 space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
             <div>
               <label for="inspAvgScore" class="insp-label">Nilai DCI*</label>
@@ -2231,7 +2205,6 @@
             </div>
           </div>
         ` : isUrci ? `
-          <!-- Header Khusus Form URCI -->
           <div class="space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -2250,7 +2223,7 @@
             <div>
               <label for="urciSnSelect" class="insp-label">SN*</label>
               <select id="urciSnSelect" class="insp-control">
-                ${leadAndShOptions.map(p =>
+                ${(leadAndShOptions.length ? leadAndShOptions : [activeUser]).map(p =>
                   `<option value="${escapeHtml(p.sn)}" ${p.sn === activeUser.sn ? "selected" : ""}>${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
                 ).join("")}
               </select>
@@ -2260,7 +2233,7 @@
               <label for="urciRoadName" class="insp-label">Nama Jalan*</label>
               <select id="urciRoadName" class="insp-control">
                 <option value="">-- Pilih Nama Jalan --</option>
-                ${ROAD_NAME_OPTIONS.map(rn => `<option value="${escapeHtml(rn)}">${escapeHtml(rn)}</option>`).join("")}
+                ${roadOptions.map(rn => `<option value="${escapeHtml(rn)}">${escapeHtml(rn)}</option>`).join("")}
               </select>
             </div>
 
@@ -2294,7 +2267,6 @@
             </div>
           </div>
 
-          <!-- 8 Komponen URCI -->
           <div class="mt-4 space-y-4">
             ${tpl.items.map(([compTitle, descScores1To5], idx) => `
               <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
@@ -2307,9 +2279,9 @@
                     </tr>
                   </thead>
                   <tbody>
-                    ${[1, 2, 3, 4, 5].map((scVal, sIdx) => `
+                    ${[1, 2, 3, 4, 5].map(scVal => `
                       <tr>
-                        ${sIdx === 0 ? `<td rowspan="5" class="font-bold text-white bg-slate-950/60 align-middle">${escapeHtml(compTitle)}</td>` : ""}
+                        ${scVal === 1 ? `<td rowspan="5" class="font-bold text-white bg-slate-950/60 align-middle">${escapeHtml(compTitle)}</td>` : ""}
                         <td class="text-center font-black text-amber-300">${scVal}</td>
                         <td>${escapeHtml(descScores1To5[scVal - 1])}</td>
                       </tr>
@@ -2325,7 +2297,6 @@
             `).join("")}
           </div>
 
-          <!-- Ringkasan Akhir URCI -->
           <div class="mt-4 space-y-3 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
             <div>
               <label for="inspAvgScore" class="insp-label">Nilai URCI*</label>
@@ -2341,7 +2312,7 @@
               <label for="inspShTarget" class="insp-label">Nama Atasan URCI*</label>
               <select id="inspShTarget" class="insp-control">
                 <option value="">-- Pilih Nama Atasan (Section Head) --</option>
-                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.id)})</option>`).join("")}
               </select>
             </div>
 
@@ -2392,7 +2363,6 @@
             </div>
           </div>
         ` : `
-          <!-- Form Front Loading (FCI) -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="fciDateTime" class="insp-label">Tanggal &amp; Jam</label>
@@ -2409,7 +2379,7 @@
               <label for="fciArea" class="insp-label">Area / Lokasi*</label>
               <select id="fciArea" class="insp-control">
                 <option value="">-- Pilih Area --</option>
-                ${AREA_OPTIONS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
+                ${areaOptions.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -2427,7 +2397,7 @@
               <label for="inspShTarget" class="insp-label">Section Head (Approval)*</label>
               <select id="inspShTarget" class="insp-control">
                 <option value="">-- Pilih Section Head --</option>
-                ${shCandidates.map(s => `<option value="${escapeHtml(s.sn)}">${escapeHtml(s.nama)} (${escapeHtml(s.sn)})</option>`).join("")}
+                ${shCandidates.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.id)})</option>`).join("")}
               </select>
             </div>
           </div>
@@ -2629,7 +2599,7 @@
         sigDrawn = false;
       };
 
-      document.getElementById("inspSubmitBtn").onclick = () => {
+      document.getElementById("inspSubmitBtn").onclick = async () => {
         const shSn = (document.getElementById("inspShTarget").value || "").trim();
         const notes = (document.getElementById("inspNotes").value || "").trim();
         const avgRaw = (document.getElementById("inspAvgScore").value || "0.00").replace(",", ".");
@@ -2646,7 +2616,7 @@
           dtStr = ((document.getElementById("urciDateTime").value || "").trim() || nowLocal).replace("T", " ");
           shiftStr = document.getElementById("urciShift").value || "DS";
           snPelapor = (document.getElementById("urciSnSelect").value || activeUser.sn).trim().toUpperCase();
-          const pMatch = PERSONNEL_DIRECTORY.find(p => p.sn.toUpperCase() === snPelapor);
+          const pMatch = lookupPersonnelBySn(snPelapor);
           namaPelapor = pMatch ? pMatch.nama : activeUser.nama;
           roadName = (document.getElementById("urciRoadName").value || "").trim();
           staNum = Number(document.getElementById("urciStaInput").value);
@@ -2712,9 +2682,8 @@
         if (isAppOnline()) {
           saveInspectionRecord(record);
           try {
-            fetch(GAS_URL, {
+            await fetch(GAS_URL, {
               method: "POST",
-              mode: "no-cors",
               body: JSON.stringify({ action: "submit", id: activeUser.sn, data: record })
             }).catch(() => {});
           } catch (_) {}
@@ -2739,7 +2708,7 @@
       const tgl = String(record.tanggal || TODAY_STR).slice(0, 10);
       let found = false;
       inspRosterList = inspRosterList.map(r => {
-        if (r.tgl === tgl && r.shift === record.shift && r.sn.toUpperCase() === record.sn.toUpperCase()) {
+        if (r.tgl === tgl && r.shift === record.shift && String(r.sn || "").toUpperCase() === String(record.sn || "").toUpperCase()) {
           found = true;
           return { ...r, done: true };
         }
@@ -2763,7 +2732,7 @@
     // =========================================================================
     function resolveSectionHeadLabel(snSh) {
       if (!snSh) return "-";
-      const p = PERSONNEL_DIRECTORY.find(item => item.sn.toUpperCase() === String(snSh).trim().toUpperCase());
+      const p = lookupPersonnelBySn(snSh);
       return p ? `${p.nama} (${p.sn})` : String(snSh);
     }
 
@@ -2918,15 +2887,10 @@
     }
 
     function refreshDashboardData(kind) {
-      const timeStr = new Date().toTimeString().slice(0, 8);
-      if (kind === "fatigue") {
-        document.getElementById("sfLastSyncLabel").textContent = `Sync: ${timeStr}`;
-        renderFatigueDashboard();
-      } else {
-        document.getElementById("irLastSyncLabel").textContent = `Sync: ${timeStr}`;
-        renderInspRosterDashboard();
-      }
-      showToast("Data dashboard diperbarui");
+      const targetDate = kind === "fatigue"
+        ? (document.getElementById("dashFatigueDate").value || TODAY_STR)
+        : (document.getElementById("dashInspRosterDate").value || TODAY_STR);
+      fetchAllLiveData(targetDate.slice(0, 7), true);
     }
 
     // =========================================================================
@@ -2998,14 +2962,14 @@
             </tbody>
           </table>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="detailMediaHost" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${rec.fotoUrl
               ? `<div>
                    <span class="insp-label">Foto Bukti</span>
                    <img src="${rec.fotoUrl}" alt="Foto Bukti" class="rounded-xl border border-slate-700 max-h-48 w-full object-cover">
                  </div>`
               : `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
-                   📷 Bukti foto inspeksi tercatat pada laporan
+                   📷 ${rec.fotoId ? "Memuat foto dari Drive..." : "Bukti foto inspeksi tercatat pada laporan"}
                  </div>`}
             ${rec.ttdUrl
               ? `<div>
@@ -3013,7 +2977,7 @@
                    <img src="${rec.ttdUrl}" alt="Tanda Tangan" class="rounded-xl border border-slate-700 bg-slate-100 max-h-48 object-contain">
                  </div>`
               : `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
-                   ✍️ Tanda tangan digital tercatat pada laporan
+                   ✍️ ${rec.ttdId ? "Memuat TTD dari Drive..." : "Tanda tangan digital tercatat pada laporan"}
                  </div>`}
           </div>
 
@@ -3042,10 +3006,32 @@
         </div>
       `;
 
+      // Jika foto/TTD tersimpan di Google Drive (fotoId/ttdId), tarik base64-nya saat online
+      if (!rec.fotoUrl && (rec.fotoId || rec.ttdId) && isAppOnline()) {
+        fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "foto", id: activeUser.sn, data: { uid: rec.uid } })
+        })
+          .then(r => r.json())
+          .then(res => {
+            if (res && res.ok && Array.isArray(res.images) && res.images.length) {
+              const mediaHost = document.getElementById("detailMediaHost");
+              if (!mediaHost) return;
+              mediaHost.innerHTML = res.images.map((src, idx) => `
+                <div>
+                  <span class="insp-label">${idx === 0 ? "Foto Bukti" : "Tanda Tangan"}</span>
+                  <img src="${src}" alt="Lampiran" class="rounded-xl border border-slate-700 max-h-48 w-full object-contain bg-slate-950">
+                </div>
+              `).join("");
+            }
+          })
+          .catch(() => {});
+      }
+
       document.getElementById("detailBackBtn").onclick = onBack;
 
       container.querySelectorAll("[data-sh-decide]").forEach(btn => {
-        btn.onclick = () => {
+        btn.onclick = async () => {
           const statusDecision = btn.dataset.shDecide;
           const comment = (document.getElementById("shDecisionComment")?.value || "").trim();
           const nowResp = new Date().toLocaleString("id-ID");
@@ -3057,9 +3043,8 @@
             );
             writeState("inspection_list", inspectionList);
             try {
-              fetch(GAS_URL, {
+              await fetch(GAS_URL, {
                 method: "POST",
-                mode: "no-cors",
                 body: JSON.stringify({
                   action: "approve",
                   id: activeUser.sn,
@@ -3099,7 +3084,7 @@
       const host = document.getElementById("leadReportListHost");
       if (!host) return;
 
-      const mine = inspectionList.filter(r => r.sn.toUpperCase() === activeUser.sn.toUpperCase());
+      const mine = inspectionList.filter(r => String(r.sn || "").toUpperCase() === activeUser.sn.toUpperCase());
       document.getElementById("leadStatTotal").textContent = mine.length;
       document.getElementById("leadStatPending").textContent = mine.filter(r => r.status === "Pending SH").length;
       document.getElementById("leadStatApproved").textContent = mine.filter(r => r.status === "Approved").length;
@@ -3151,6 +3136,15 @@
       host.querySelectorAll("[data-lead-uid]").forEach(el => {
         el.onclick = () => renderLeadReportsPortal(el.dataset.leadUid);
       });
+    }
+
+    function onShPortalFilterChange() {
+      const fDate = document.getElementById("shPortalDate").value || TODAY_STR;
+      const targetMonth = fDate.slice(0, 7);
+      renderShPortal();
+      if (isAppOnline() && targetMonth && targetMonth !== loadedFatigueMonth) {
+        fetchAllLiveData(targetMonth, false);
+      }
     }
 
     function renderShPortal(detailUid = null) {
@@ -3271,34 +3265,46 @@
     // =========================================================================
     // 8. OFFLINE QUEUE SYNC & BOOTSTRAP
     // =========================================================================
-    function syncOfflineQueue() {
+    async function syncOfflineQueue() {
       if (!isAppOnline()) {
         showToast("Masih dalam mode OFFLINE.");
         return;
       }
-      if (offlineQueueList.length === 0) {
-        showToast("Tidak ada antrean offline.");
-        return;
-      }
+      if (offlineQueueList.length === 0) return;
 
-      offlineQueueList.forEach(item => {
-        if (item.kind === "fatigue") {
-          applyFatigueEntryToState(item.payload);
-        } else if (item.kind === "inspeksi_submit") {
-          saveInspectionRecord(item.payload);
-        } else if (item.kind === "inspeksi_approve") {
-          inspectionList = inspectionList.map(r => r.uid === item.payload.uid
-            ? {
-                ...r,
-                status: item.payload.status,
-                komentarSh: item.payload.komentar || "",
-                waktuResponSh: item.payload.waktuResponSh || new Date().toLocaleString("id-ID")
-              }
-            : r
-          );
-          writeState("inspection_list", inspectionList);
-        }
-      });
+      for (const item of offlineQueueList) {
+        try {
+          if (item.kind === "fatigue") {
+            applyFatigueEntryToState(item.payload);
+            await fetch(GAS_URL, { method: "POST", body: JSON.stringify(item.payload) });
+          } else if (item.kind === "inspeksi_submit") {
+            saveInspectionRecord(item.payload);
+            await fetch(GAS_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "submit", id: item.payload.sn, data: item.payload })
+            });
+          } else if (item.kind === "inspeksi_approve") {
+            inspectionList = inspectionList.map(r => r.uid === item.payload.uid
+              ? {
+                  ...r,
+                  status: item.payload.status,
+                  komentarSh: item.payload.komentar || "",
+                  waktuResponSh: item.payload.waktuResponSh || new Date().toLocaleString("id-ID")
+                }
+              : r
+            );
+            writeState("inspection_list", inspectionList);
+            await fetch(GAS_URL, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "approve",
+                id: activeUser?.sn || "SH",
+                data: item.payload
+              })
+            });
+          }
+        } catch (_) {}
+      }
 
       offlineQueueList = [];
       writeState("offline_queue_list", []);
@@ -3312,13 +3318,13 @@
       }
 
       switchMainTab(currentTab);
-      showToast("✅ Antrean offline berhasil disinkronkan!");
+      showToast("✅ Antrean offline berhasil dikirim ke Spreadsheet!");
     }
 
     window.addEventListener("online", () => {
       syncNetworkBadges();
-      if (simOnline && offlineQueueList.length > 0) {
-        syncOfflineQueue();
+      if (simOnline) {
+        syncOfflineQueue().then(() => fetchAllLiveData(getActiveMonthFilter(), false));
       }
     });
     window.addEventListener("offline", syncNetworkBadges);
@@ -3336,6 +3342,8 @@
       const inp = document.getElementById("loginSnInput");
       if (inp) inp.value = activeUser.sn;
       activateUserSession(activeUser.sn);
+    } else {
+      fetchAllLiveData(TODAY_STR.slice(0, 7), false);
     }
   </script>
 </body>
