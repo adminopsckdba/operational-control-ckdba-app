@@ -1,10 +1,10 @@
 {
-  "name": "Sandi Fatigue Pengawas",
-  "short_name": "Sandi Fatigue",
+  "name": "Sandi Fatigue & Inspeksi CK DBA",
+  "short_name": "Sandi & Inspeksi",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
-  "theme_color": "#0284c7",
+  "theme_color": "#f59e0b",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/3059/3059518.png",
