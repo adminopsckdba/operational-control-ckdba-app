@@ -625,7 +625,7 @@
           </div>
         </div>
 
-        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster + Hasil Inspeksi) -->
+        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster LEAD + Hasil Inspeksi) -->
         <div id="subDashInspeksi" class="hidden space-y-4">
           <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
@@ -684,13 +684,13 @@
                 >
                   ↻ Refresh
                 </button>
-                <span id="irLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Roster LEAD &amp; SH</span>
+                <span id="irLastSyncLabel" class="text-[10px] text-slate-400 font-medium">Roster Lead of Mine</span>
               </div>
             </div>
 
             <div>
               <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider mb-2">
-                Kepatuhan Roster Inspeksi Harian
+                Kepatuhan Roster Inspeksi Harian (Lead of Mine)
               </h3>
               <div class="table-container border border-slate-700 rounded-xl bg-slate-900/40">
                 <table class="w-full text-xs text-left border-collapse">
@@ -701,7 +701,6 @@
                       <th class="p-2.5 border-b border-slate-700">NAMA</th>
                       <th class="p-2.5 border-b border-slate-700">PERAN</th>
                       <th class="p-2.5 border-b border-slate-700 text-center">STATUS INPUT</th>
-                      <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
                       <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
                     </tr>
                   </thead>
@@ -717,7 +716,7 @@
               <div>
                 <h3 class="text-sm font-black text-white">📋 Hasil Inspeksi (FCI / DCI / URCI)</h3>
                 <p class="text-[11px] text-slate-400">
-                  Klik baris hasil inspeksi untuk melihat rincian skor tiap parameter, lokasi/jalan/STA, foto, tanda tangan, atau proses approval SH
+                  Klik baris hasil inspeksi untuk melihat rincian skor tiap parameter, front/excavator/jalan/STA, foto, tanda tangan, atau proses approval SH
                 </p>
               </div>
               <span id="inspResultsCountPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 border border-slate-700">
@@ -733,11 +732,10 @@
                   <tr>
                     <th class="p-2.5 border-b border-slate-700">NO</th>
                     <th class="p-2.5 border-b border-slate-700">KATEGORI</th>
-                    <th class="p-2.5 border-b border-slate-700">LOKASI / JALAN / STA</th>
+                    <th class="p-2.5 border-b border-slate-700">FRONT / LOKASI / JALAN / STA</th>
                     <th class="p-2.5 border-b border-slate-700">PELAPOR</th>
                     <th class="p-2.5 border-b border-slate-700 text-center">NILAI</th>
                     <th class="p-2.5 border-b border-slate-700">CATATAN</th>
-                    <th class="p-2.5 border-b border-slate-700">SECTION HEAD (APPROVAL)</th>
                     <th class="p-2.5 border-b border-slate-700 text-center">STATUS APPROVE SH</th>
                   </tr>
                 </thead>
@@ -929,6 +927,50 @@
     </footer>
   </div>
 
+  <!-- =====================================================================
+       MODAL KAMERA LANGSUNG (FALLBACK WEBRTC JIKA DESKTOP / NON-MOBILE)
+       ===================================================================== -->
+  <div
+    id="liveCameraModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+        <h3 id="liveCameraTitle" class="text-sm font-black text-amber-400 uppercase tracking-wider">
+          📷 Kamera Bukti Inspeksi
+        </h3>
+        <button
+          type="button"
+          id="closeCameraModalBtn"
+          class="bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-200 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
+        >
+          ✕ Tutup
+        </button>
+      </div>
+
+      <div class="relative bg-black rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
+        <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          id="switchCameraFacingBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs cursor-pointer transition"
+        >
+          🔄 Ganti Kamera
+        </button>
+        <button
+          type="button"
+          id="captureLivePhotoBtn"
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider shadow cursor-pointer transition"
+        >
+          📸 Ambil Foto
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notifikasi -->
   <div
     id="toastBanner"
@@ -939,7 +981,7 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & DATA DEFAULT (HANYA FALLBACK SAAT SERVER BELUM TERJANGKAU)
+    // KONFIGURASI & DATA DEFAULT (FALLBACK SAAT SERVER BELUM TERJANGKAU)
     // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBOpajdZ7MhwxZoJ5e184xHAFGJggeH8hual9nG_aO2jQXU5w0dOP9fMj2HqET55nf/exec";
     const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
@@ -951,6 +993,14 @@
     };
     const TODAY_STR = getLocalDateStr();
 
+    const DEFAULT_EXCAVATOR_OPTIONS = [
+      "EX 1200 - Pit Utara Front 01",
+      "EX 2500 - Pit Selatan Front 02",
+      "CAT 390 - Pit Tengah Front 03",
+      "CAT 6015 - Pit Timur Front 04",
+      "CAT 6030 - Pit Barat Front 05"
+    ];
+
     const DEFAULT_ROAD_OPTIONS = [
       "Hauling Road KM 0-2 (Pit to CPP)",
       "Hauling Road KM 2-5 (Tanjakan Utama)",
@@ -960,11 +1010,11 @@
     ];
 
     const DEFAULT_AREA_OPTIONS = [
-      "Pit DBA Utara - Front 01",
-      "Pit DBA Selatan - Front 02",
       "Disposal Barat - Dumping Area",
       "Disposal Timur - Crest 03",
-      "Hauling Road KM 4.5"
+      "Disposal Selatan - Crest 01",
+      "Pit DBA Utara - Front 01",
+      "Pit DBA Selatan - Front 02"
     ];
 
     const LOADER_A = "CAT 390, EX 1200";
@@ -1215,19 +1265,23 @@
     let activeUser = readState("active_user", null);
     let simOnline = readState("sim_online", true);
 
-    // Data live dari server (kosong hingga ditarik dari GAS, tidak memakai dummy overwrite)
     let masterKaryawan = readState("master_karyawan", []);
     let usersDirectory = readState("users_directory", []);
     let fatigueRoster = readState("fatigue_roster", []);
     let inspectionList = readState("inspection_list", []);
     let inspRosterList = readState("insp_roster_list", []);
-    let inspMasterData = readState("insp_master_data", { area: DEFAULT_AREA_OPTIONS, jalan: DEFAULT_ROAD_OPTIONS, sh: [] });
+    let inspMasterData = readState("insp_master_data", {
+      area: DEFAULT_AREA_OPTIONS,
+      excavator: DEFAULT_EXCAVATOR_OPTIONS,
+      jalan: DEFAULT_ROAD_OPTIONS,
+      sh: []
+    });
     let loadedFatigueMonth = readState("loaded_fatigue_month", "");
     let offlineQueueList = readState("offline_queue_list", []);
 
     let currentTab = "input";
     let leadReportFilter = "ALL";
-    let selectedInspTemplate = "disposal";
+    let selectedInspTemplate = "front";
     let fatigueAudioBlob = null;
     let fatigueAudioName = "";
     let fatigueMediaRecorder = null;
@@ -1235,6 +1289,11 @@
     let isRecordingAudio = false;
     let idbHandle = null;
     let isSyncingNow = false;
+
+    // State Kamera WebRTC Modal
+    let activeCameraStream = null;
+    let activeCameraFacing = "environment";
+    let activeCameraCallback = null;
 
     function escapeHtml(val) {
       return String(val ?? "").replace(/[&<>"]/g, ch => ({
@@ -1337,6 +1396,151 @@
     }
 
     // =========================================================================
+    // HELPER KAMERA BUKTI CEPAT (BUKA KAMERA HP / WEBCAM LAPTOP)
+    // =========================================================================
+    async function resizeImageFileToDataUrl(file) {
+      try {
+        if (typeof createImageBitmap === "function") {
+          const bmp = await createImageBitmap(file);
+          const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(bmp.width * scale));
+          c.height = Math.max(1, Math.round(bmp.height * scale));
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", 0.75);
+        }
+      } catch (_) {}
+
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = ev => resolve(ev.target.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function stopLiveCameraStream() {
+      if (activeCameraStream) {
+        try {
+          activeCameraStream.getTracks().forEach(t => t.stop());
+        } catch (_) {}
+        activeCameraStream = null;
+      }
+      const video = document.getElementById("liveCameraVideo");
+      if (video) video.srcObject = null;
+    }
+
+    function closeLiveCameraModal() {
+      stopLiveCameraStream();
+      const modal = document.getElementById("liveCameraModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function startLiveCameraStream() {
+      stopLiveCameraStream();
+      const video = document.getElementById("liveCameraVideo");
+      if (!video) return false;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: activeCameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        activeCameraStream = stream;
+        video.srcObject = stream;
+        await video.play();
+        return true;
+      } catch (_) {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          activeCameraStream = fallbackStream;
+          video.srcObject = fallbackStream;
+          await video.play();
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+    }
+
+    async function openQuickCameraCapture(titleLabel, onPhotoCaptured) {
+      activeCameraCallback = onPhotoCaptured;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      // Di perangkat mobile, picu input kamera native (capture="environment") terlebih dahulu
+      if (isMobile) {
+        const nativeCamInput = document.createElement("input");
+        nativeCamInput.type = "file";
+        nativeCamInput.accept = "image/*";
+        nativeCamInput.setAttribute("capture", "environment");
+        nativeCamInput.onchange = async ev => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const dataUrl = await resizeImageFileToDataUrl(file);
+          if (typeof activeCameraCallback === "function") {
+            activeCameraCallback(dataUrl);
+          }
+          showToast("📸 Foto dari kamera berhasil diambil");
+        };
+        nativeCamInput.click();
+        return;
+      }
+
+      // Di laptop/desktop atau jika browser mendukung getUserMedia, buka modal kamera langsung
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const titleEl = document.getElementById("liveCameraTitle");
+        if (titleEl) titleEl.textContent = `📷 ${titleLabel}`;
+        document.getElementById("liveCameraModal").classList.remove("hidden");
+
+        const started = await startLiveCameraStream();
+        if (started) return;
+        closeLiveCameraModal();
+      }
+
+      // Fallback terakhir jika izin kamera ditolak / perangkat tanpa webcam
+      const fallbackInput = document.createElement("input");
+      fallbackInput.type = "file";
+      fallbackInput.accept = "image/*";
+      fallbackInput.setAttribute("capture", "environment");
+      fallbackInput.onchange = async ev => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const dataUrl = await resizeImageFileToDataUrl(file);
+        if (typeof activeCameraCallback === "function") {
+          activeCameraCallback(dataUrl);
+        }
+      };
+      fallbackInput.click();
+    }
+
+    document.getElementById("closeCameraModalBtn").onclick = closeLiveCameraModal;
+
+    document.getElementById("switchCameraFacingBtn").onclick = async () => {
+      activeCameraFacing = activeCameraFacing === "environment" ? "user" : "environment";
+      await startLiveCameraStream();
+    };
+
+    document.getElementById("captureLivePhotoBtn").onclick = () => {
+      const video = document.getElementById("liveCameraVideo");
+      if (!video || !video.videoWidth) {
+        showToast("Kamera belum siap, tunggu sebentar...");
+        return;
+      }
+      const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(video.videoWidth * scale));
+      c.height = Math.max(1, Math.round(video.videoHeight * scale));
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.78);
+
+      closeLiveCameraModal();
+      if (typeof activeCameraCallback === "function") {
+        activeCameraCallback(dataUrl);
+      }
+      showToast("📸 Foto kamera berhasil diambil");
+    };
+
+    // =========================================================================
     // SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT (doGet)
     // =========================================================================
     async function fetchAllLiveData(targetMonth = null, notify = false) {
@@ -1370,6 +1574,15 @@
             writeState("fatigue_roster", fatigueRoster);
             writeState("loaded_fatigue_month", loadedFatigueMonth);
           }
+          if (fatigueRes.master) {
+            inspMasterData = {
+              area: Array.isArray(fatigueRes.master.area) && fatigueRes.master.area.length ? fatigueRes.master.area : DEFAULT_AREA_OPTIONS,
+              excavator: Array.isArray(fatigueRes.master.excavator) && fatigueRes.master.excavator.length ? fatigueRes.master.excavator : DEFAULT_EXCAVATOR_OPTIONS,
+              jalan: Array.isArray(fatigueRes.master.jalan) && fatigueRes.master.jalan.length ? fatigueRes.master.jalan : DEFAULT_ROAD_OPTIONS,
+              sh: Array.isArray(fatigueRes.master.sh) ? fatigueRes.master.sh : []
+            };
+            writeState("insp_master_data", inspMasterData);
+          }
           if (Array.isArray(fatigueRes.inspeksi)) {
             inspectionList = fatigueRes.inspeksi;
             writeState("inspection_list", inspectionList);
@@ -1388,6 +1601,7 @@
           if (syncAllRes.master) {
             inspMasterData = {
               area: Array.isArray(syncAllRes.master.area) && syncAllRes.master.area.length ? syncAllRes.master.area : DEFAULT_AREA_OPTIONS,
+              excavator: Array.isArray(syncAllRes.master.excavator) && syncAllRes.master.excavator.length ? syncAllRes.master.excavator : DEFAULT_EXCAVATOR_OPTIONS,
               jalan: Array.isArray(syncAllRes.master.jalan) && syncAllRes.master.jalan.length ? syncAllRes.master.jalan : DEFAULT_ROAD_OPTIONS,
               sh: Array.isArray(syncAllRes.master.sh) ? syncAllRes.master.sh : []
             };
@@ -1469,6 +1683,14 @@
       });
 
       return Array.from(map.values());
+    }
+
+    function isSectionHeadSn(snRaw) {
+      const clean = String(snRaw || "").trim().toUpperCase();
+      if (!clean) return false;
+      if (clean.startsWith("SH")) return true;
+      const person = getCombinedPersonnelList().find(p => p.sn.toUpperCase() === clean);
+      return Boolean(person && person.role === "SH");
     }
 
     function populateLoginDatalist() {
@@ -1595,7 +1817,6 @@
 
       updateOfflineQueueUI();
 
-      // Default langsung membuka Dashboard Sandi Fatigue Call untuk SH agar dashboard utama selalu terlihat
       if (activeUser.role === "SH") {
         document.getElementById("dashModuleSelect").value = "sandi_fatigue";
         switchMainTab("dash");
@@ -1613,6 +1834,7 @@
     }
 
     function logoutToLanding() {
+      closeLiveCameraModal();
       activeUser = null;
       localStorage.removeItem(STORAGE_PREFIX + "active_user");
       document.getElementById("mainAppShell").classList.add("hidden");
@@ -2031,7 +2253,7 @@
       const host = document.getElementById("inspFormHost");
       if (!host) return;
 
-      const tpl = INSPECTION_TEMPLATES[selectedInspTemplate] || INSPECTION_TEMPLATES.disposal;
+      const tpl = INSPECTION_TEMPLATES[selectedInspTemplate] || INSPECTION_TEMPLATES.front;
       const isUrci = Boolean(tpl.isUrci);
       const isDci = Boolean(tpl.isDci);
 
@@ -2042,6 +2264,9 @@
         : allPersonnel.filter(p => p.role === "SH").map(s => ({ id: s.sn, nama: s.nama }));
 
       const areaOptions = inspMasterData.area && inspMasterData.area.length ? inspMasterData.area : DEFAULT_AREA_OPTIONS;
+      const excavatorOptions = inspMasterData.excavator && inspMasterData.excavator.length
+        ? inspMasterData.excavator
+        : DEFAULT_EXCAVATOR_OPTIONS;
       const roadOptions = inspMasterData.jalan && inspMasterData.jalan.length ? inspMasterData.jalan : DEFAULT_ROAD_OPTIONS;
 
       const scores = {};
@@ -2376,10 +2601,10 @@
               </select>
             </div>
             <div>
-              <label for="fciArea" class="insp-label">Area / Lokasi*</label>
-              <select id="fciArea" class="insp-control">
-                <option value="">-- Pilih Area --</option>
-                ${areaOptions.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("")}
+              <label for="fciExcavator" class="insp-label">Front / Excavator*</label>
+              <select id="fciExcavator" class="insp-control">
+                <option value="">-- Pilih Front / Excavator --</option>
+                ${excavatorOptions.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -2428,7 +2653,7 @@
             </div>
             <div class="sm:col-span-2">
               <label for="inspNotes" class="insp-label">Catatan Temuan*</label>
-              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi lapangan..." class="insp-control"></textarea>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi front / excavator..." class="insp-control"></textarea>
             </div>
           </div>
 
@@ -2519,40 +2744,15 @@
       document.getElementById("inspPhotoFile").onchange = async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          if (typeof createImageBitmap === "function") {
-            const bmp = await createImageBitmap(file);
-            const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
-            const c = document.createElement("canvas");
-            c.width = Math.max(1, Math.round(bmp.width * scale));
-            c.height = Math.max(1, Math.round(bmp.height * scale));
-            c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-            setPhoto(c.toDataURL("image/jpeg", 0.72));
-            return;
-          }
-        } catch (_) {}
-
-        const fr = new FileReader();
-        fr.onload = ev => setPhoto(ev.target.result);
-        fr.readAsDataURL(file);
+        const dataUrl = await resizeImageFileToDataUrl(file);
+        setPhoto(dataUrl);
       };
 
       document.getElementById("inspQuickPhotoBtn").onclick = () => {
-        const c = document.createElement("canvas");
-        c.width = 520;
-        c.height = 200;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, 520, 200);
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "bold 18px Inter, sans-serif";
-        ctx.fillText(`BUKTI ${tpl.title.toUpperCase()} - CK DBA`, 24, 48);
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "13px Inter, sans-serif";
-        ctx.fillText(`Pelapor: ${activeUser.nama} (${activeUser.sn})`, 24, 86);
-        ctx.fillText(`Waktu: ${new Date().toLocaleString("id-ID")}`, 24, 118);
-        setPhoto(c.toDataURL("image/jpeg", 0.75));
-        showToast("Foto bukti cepat terpasang");
+        const camTitle = isDci ? "Foto DCI Cepat" : (isUrci ? "Foto URCI Cepat" : "Foto Bukti Cepat FCI");
+        openQuickCameraCapture(camTitle, capturedUrl => {
+          setPhoto(capturedUrl);
+        });
       };
 
       const sigCanvas = document.getElementById("inspSignatureCanvas");
@@ -2636,9 +2836,9 @@
         } else {
           dtStr = ((document.getElementById("fciDateTime").value || "").trim() || nowLocal).replace("T", " ");
           shiftStr = document.getElementById("fciShift").value || "DS";
-          areaDisplay = (document.getElementById("fciArea").value || "").trim();
+          areaDisplay = (document.getElementById("fciExcavator").value || "").trim();
           if (!areaDisplay) {
-            showToast("Pilih Area / Lokasi* terlebih dahulu!");
+            showToast("Pilih Front / Excavator* terlebih dahulu!");
             return;
           }
         }
@@ -2705,6 +2905,11 @@
       inspectionList = [record, ...inspectionList.filter(r => r.uid !== record.uid)];
       writeState("inspection_list", inspectionList);
 
+      // Hanya catat ke roster kepatuhan dashboard jika pelapor bukan SH
+      if (record.rolePelapor === "SH" || isSectionHeadSn(record.sn)) {
+        return;
+      }
+
       const tgl = String(record.tanggal || TODAY_STR).slice(0, 10);
       let found = false;
       inspRosterList = inspRosterList.map(r => {
@@ -2728,7 +2933,7 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD INSPEKSI
+    // 5. DASHBOARD INSPEKSI (TANPA MENAMPILKAN NAMA ROLE SH)
     // =========================================================================
     function resolveSectionHeadLabel(snSh) {
       if (!snSh) return "-";
@@ -2754,17 +2959,22 @@
       const rosterTbody = document.getElementById("irDashTableBody");
       rosterTbody.innerHTML = "";
 
-      const rRows = inspRosterList.filter(r => r.tgl === fDate && r.shift === fShift);
+      // Filter ketat agar personel dengan role SH tidak ditampilkan di roster dashboard inspeksi
+      const rRows = inspRosterList.filter(r =>
+        r.tgl === fDate &&
+        r.shift === fShift &&
+        String(r.role || "").toUpperCase() !== "SH" &&
+        !isSectionHeadSn(r.sn)
+      );
       let sudah = 0;
 
       if (rRows.length === 0) {
-        rosterTbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada data roster inspeksi untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
+        rosterTbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data roster inspeksi Lead of Mine untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
       } else {
         rRows.forEach((row, idx) => {
           const isDone = Boolean(row.done);
           if (isDone) sudah++;
 
-          const roleText = row.role === "SH" ? "Section Head (SH)" : "Lead of Mine (LEAD)";
           const inputBadge = isDone
             ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
             : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
@@ -2779,10 +2989,6 @@
             (fCat === "ALL" || rec.templateKey === fCat)
           );
 
-          const shApprovalCol = matchingRec
-            ? resolveSectionHeadLabel(matchingRec.snSh)
-            : (row.role === "SH" ? `${row.nama} (${row.sn})` : "-");
-
           const approveStatusCol = matchingRec
             ? renderShApprovalBadge(matchingRec.status)
             : renderShApprovalBadge("Pending SH");
@@ -2792,9 +2998,8 @@
               <td class="p-2.5 border-b border-slate-800 text-slate-400">${idx + 1}</td>
               <td class="p-2.5 border-b border-slate-800 font-mono text-amber-300">${escapeHtml(row.sn)}</td>
               <td class="p-2.5 border-b border-slate-800 font-semibold text-white">${escapeHtml(row.nama)}</td>
-              <td class="p-2.5 border-b border-slate-800 text-slate-300">${escapeHtml(roleText)}</td>
+              <td class="p-2.5 border-b border-slate-800 text-slate-300">Lead of Mine (LEAD)</td>
               <td class="p-2.5 border-b border-slate-800 text-center">${inputBadge}</td>
-              <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(shApprovalCol)}</td>
               <td class="p-2.5 border-b border-slate-800 text-center">${approveStatusCol}</td>
             </tr>
           `;
@@ -2819,7 +3024,13 @@
       const tbody = document.getElementById("inspResultsTableBody");
       const countPill = document.getElementById("inspResultsCountPill");
 
-      const matchingResults = inspectionList.filter(rec => {
+      // Saring laporan inspeksi agar pelapor ber-role SH tidak ditampilkan di dashboard inspeksi
+      const nonShInspections = inspectionList.filter(rec =>
+        String(rec.rolePelapor || "").toUpperCase() !== "SH" &&
+        !isSectionHeadSn(rec.sn)
+      );
+
+      const matchingResults = nonShInspections.filter(rec => {
         const dateMatch = !fDate || String(rec.tanggal || "").startsWith(fDate);
         const shiftMatch = !fShift || String(rec.shift || "").toUpperCase() === fShift;
         const catMatch = fCat === "ALL" || rec.templateKey === fCat;
@@ -2828,7 +3039,7 @@
 
       const listToShow = matchingResults.length > 0
         ? matchingResults
-        : inspectionList.filter(rec => fCat === "ALL" || rec.templateKey === fCat);
+        : nonShInspections.filter(rec => fCat === "ALL" || rec.templateKey === fCat);
 
       if (countPill) countPill.textContent = `${listToShow.length} Hasil`;
 
@@ -2850,7 +3061,7 @@
       tbody.innerHTML = "";
 
       if (listToShow.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada hasil inspeksi tersimpan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada hasil inspeksi tersimpan.</td></tr>`;
         return;
       }
 
@@ -2875,7 +3086,6 @@
             </td>
             <td class="p-2.5 border-b border-slate-800 text-center font-black text-amber-300">${escapeHtml(rec.nilai)}</td>
             <td class="p-2.5 border-b border-slate-800 text-slate-300 max-w-[200px] truncate">${escapeHtml(rec.catatan || "-")}</td>
-            <td class="p-2.5 border-b border-slate-800 text-cyan-300 font-medium">${escapeHtml(resolveSectionHeadLabel(rec.snSh))}</td>
             <td class="p-2.5 border-b border-slate-800 text-center">${renderShApprovalBadge(rec.status)}</td>
           </tr>
         `;
@@ -2899,6 +3109,7 @@
     function renderInspectionDetailView(container, rec, onBack) {
       const canShDecide = activeUser && activeUser.role === "SH" && rec.status === "Pending SH";
       const shLabel = resolveSectionHeadLabel(rec.snSh);
+      const locationFieldLabel = rec.templateKey === "front" ? "Front / Excavator" : "Lokasi";
 
       container.innerHTML = `
         <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
@@ -2916,7 +3127,7 @@
           <div>
             <h3 class="text-base font-black text-white">${escapeHtml(rec.jenis)} • <span class="font-mono text-xs text-amber-300">${escapeHtml(rec.uid)}</span></h3>
             <p class="text-xs text-slate-400">
-              Lokasi: <b class="text-slate-200">${escapeHtml(rec.area || "-")}</b> • Tanggal: <b class="text-slate-200">${escapeHtml(rec.tanggal)}</b> (Shift ${escapeHtml(rec.shift)})
+              ${locationFieldLabel}: <b class="text-slate-200">${escapeHtml(rec.area || "-")}</b> • Tanggal: <b class="text-slate-200">${escapeHtml(rec.tanggal)}</b> (Shift ${escapeHtml(rec.shift)})
             </p>
           </div>
 
@@ -3006,7 +3217,6 @@
         </div>
       `;
 
-      // Jika foto/TTD tersimpan di Google Drive (fotoId/ttdId), tarik base64-nya saat online
       if (!rec.fotoUrl && (rec.fotoId || rec.ttdId) && isAppOnline()) {
         fetch(GAS_URL, {
           method: "POST",
