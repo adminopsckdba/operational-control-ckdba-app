@@ -131,9 +131,6 @@
 </head>
 <body class="pb-12 flex flex-col min-h-screen">
 
-  <!-- =====================================================================
-       MODAL OVERLAY STATUS LOADING & PENGIRIMAN DATA
-       ===================================================================== -->
   <div
     id="globalLoadingModal"
     class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
@@ -162,9 +159,6 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL KAMERA CEPAT BUKTI LAPANGAN (FCI / DCI / URCI)
-       ===================================================================== -->
   <div
     id="quickCameraModal"
     class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
@@ -209,9 +203,6 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       1. LANDING PAGE LOGIN SN TANPA PASSWORD (#loginLanding)
-       ===================================================================== -->
   <section id="loginLanding" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
     <div class="max-w-4xl w-full mx-auto flex flex-wrap justify-between items-center gap-3 pt-1">
       <div class="flex items-center gap-3">
@@ -325,9 +316,6 @@
     </p>
   </section>
 
-  <!-- =====================================================================
-       2. APLIKASI UTAMA (SETELAH LOGIN SN)
-       ===================================================================== -->
   <div id="mainAppShell" class="hidden flex-col min-h-screen">
     <header class="bg-slate-900 border-b border-slate-800 text-white p-3.5 sm:p-4 shadow-xl sticky top-0 z-20 backdrop-blur">
       <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -374,7 +362,6 @@
 
     <main class="max-w-5xl mx-auto mt-4 px-4 flex-grow w-full space-y-4">
 
-      <!-- Banner Antrean Offline -->
       <div
         id="offlineQueueBox"
         class="hidden bg-amber-500/10 border-l-4 border-amber-500 text-amber-200 p-3 rounded-xl shadow flex justify-between items-center gap-3 text-xs sm:text-sm"
@@ -393,7 +380,6 @@
         </button>
       </div>
 
-      <!-- Navigasi Tab Utama -->
       <div class="flex flex-wrap bg-slate-800/90 border border-slate-700 rounded-xl shadow-lg p-1.5 gap-1.5">
         <button
           type="button"
@@ -429,9 +415,6 @@
         </button>
       </div>
 
-      <!-- =================================================================
-           TAB 1: INPUT TERPADU (#viewInput)
-           ================================================================= -->
       <section id="viewInput" class="space-y-4">
         <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl">
           <label for="inputModuleSelect" class="block text-[11px] font-extrabold text-amber-400 uppercase tracking-wider mb-1.5">
@@ -447,7 +430,6 @@
           </select>
         </div>
 
-        <!-- Panel Pembatasan Akses untuk Role OPERATOR -->
         <div
           id="operatorRestrictedBanner"
           class="hidden bg-rose-950/60 border border-rose-700/70 text-rose-200 p-4 rounded-2xl shadow-xl space-y-2"
@@ -458,7 +440,6 @@
           </p>
         </div>
 
-        <!-- Sub-form (a): Sandi Fatigue Call -->
         <div id="subInputFatigue" class="bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl shadow-xl space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -623,15 +604,11 @@
           </button>
         </div>
 
-        <!-- Sub-form (b): Form Inspeksi Lapangan (FCI / DCI / URCI) -->
         <div id="subInputInspeksi" class="hidden bg-slate-800/60 border border-slate-700/80 p-5 rounded-2xl shadow-xl">
           <div id="inspFormHost"></div>
         </div>
       </section>
 
-      <!-- =================================================================
-           TAB 2: DASHBOARD TERPADU (#viewDash)
-           ================================================================= -->
       <section id="viewDash" class="hidden space-y-4">
         <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl">
           <label for="dashModuleSelect" class="block text-[11px] font-extrabold text-amber-400 uppercase tracking-wider mb-1.5">
@@ -647,7 +624,6 @@
           </select>
         </div>
 
-        <!-- Dashboard (a): Kepatuhan Sandi Fatigue Call -->
         <div id="subDashFatigue" class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
             <div class="flex flex-wrap gap-2 items-center">
@@ -717,7 +693,6 @@
           </div>
         </div>
 
-        <!-- Dashboard (b): Inspeksi (Kepatuhan Roster Lead + Hasil Inspeksi) -->
         <div id="subDashInspeksi" class="hidden space-y-4">
           <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700/50">
@@ -803,7 +778,6 @@
             </div>
           </div>
 
-          <!-- Bagian Hasil Inspeksi di Dashboard Inspeksi + Panel Filter Lengkap -->
           <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-2.5">
               <div>
@@ -817,7 +791,6 @@
               </span>
             </div>
 
-            <!-- Baris Filter Khusus Hasil Inspeksi (Tanggal, Shift, Kategori, SH Approve) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-900/80 border border-slate-700/60 rounded-xl p-3">
               <div>
                 <label for="resFilterDate" class="block text-[10px] font-extrabold text-amber-400 uppercase tracking-wider mb-1">
@@ -909,9 +882,6 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           TAB 3: LAPORAN & APPROVAL SH KHUSUS LEAD OF MINE / MASTER (#viewLeadPortal)
-           ================================================================= -->
       <section id="viewLeadPortal" class="hidden bg-slate-800/60 border border-slate-700/80 p-4 sm:p-5 rounded-2xl shadow-xl space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700/70 pb-3">
           <div>
@@ -980,9 +950,6 @@
         <div id="leadReportListHost" class="space-y-3"></div>
       </section>
 
-      <!-- =================================================================
-           TAB 4: PORTAL SECTION HEAD / MASTER (#viewShPortal)
-           ================================================================= -->
       <section id="viewShPortal" class="hidden space-y-5">
         <div class="bg-slate-800/70 border border-slate-700/80 p-4 rounded-2xl shadow-xl flex flex-wrap justify-between items-center gap-3">
           <div>
@@ -1104,7 +1071,6 @@
     </footer>
   </div>
 
-  <!-- Toast Notifikasi -->
   <div
     id="toastBanner"
     class="fixed bottom-6 right-6 max-w-sm bg-slate-900 border border-amber-400/70 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold hidden z-50"
@@ -1113,9 +1079,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI & NORMALISASI DATA
-    // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBOpajdZ7MhwxZoJ5e184xHAFGJggeH8hual9nG_aO2jQXU5w0dOP9fMj2HqET55nf/exec";
     const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
     const STORAGE_PREFIX = "ckdba_v20261213_full_";
@@ -1154,21 +1117,9 @@
     }
 
     const FALLBACK_MASTER = {
-      excavator: [
-        "CE5207",
-        "CE5241",
-        "CE5249",
-        "CE4274"
-      ],
-      area: [
-        "DISPOSAL ULIN",
-        "SECTION SIMPANG MACAN - DISPOSAL ULIN",
-        "SECTION SIMPANG MACAN - FRONT"
-      ],
-      jalan: [
-        "SECTION SIMPANG MACAN - FRONT",
-        "SECTION SIMPANG MACAN - DISPOSAL ULIN"
-      ],
+      excavator: ["CE5207", "CE5241", "CE5249", "CE4274"],
+      area: ["DISPOSAL ULIN", "SECTION SIMPANG MACAN - DISPOSAL ULIN", "SECTION SIMPANG MACAN - FRONT"],
+      jalan: ["SECTION SIMPANG MACAN - FRONT", "SECTION SIMPANG MACAN - DISPOSAL ULIN"],
       sh: [
         { id: "18371", nama: "Markus Paranduk" },
         { id: "41220", nama: "Steven Johnson Hattam" },
@@ -1235,76 +1186,55 @@
         categoryName: "Disposal Condition Index",
         isDci: true,
         items: [
-          [
-            "Tinggi Bench",
-            [
-              "Deviasi tinggi bench aktual dengan tinggi bench desain (0 M' ≤ deviasi ≤ 1 M')",
-              "Deviasi tinggi bench aktual dengan tinggi bench desain (1 M' < deviasi ≤ 2 M')",
-              "Deviasi tinggi bench aktual dengan tinggi bench desain (2 M' < deviasi ≤ 3 M')",
-              "Deviasi tinggi bench aktual dengan tinggi bench desain (3 M' < deviasi ≤ 4 M')",
-              "Deviasi tinggi bench aktual dengan tinggi bench desain (deviasi > 4 M')"
-            ]
-          ],
-          [
-            "Drainage",
-            [
-              "Tidak ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
-              "Tidak ada potensi genangan, akses dumping point selevel dengan elevasi permukaan disposal",
-              "Ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
-              "Ada potensi genangan, akses dumping point selevel dengan level permukaan disposal",
-              "Ada potensi genangan, akses dumping point lebih rendah dengan level permukaan disposal"
-            ]
-          ],
-          [
-            "Lebar Jalan Disposal",
-            [
-              "Lebar akses ≥ lebar jalan standar unit yang lewat (HD465, OHT 773, OHT 775 21 M', HD785, OHT 777 = 24 M'), elevasi akses 0,5 M' lebih tinggi dari elevasi disposal",
-              "Penyempitan lebar akses dari lebar jalan standar 0 - 3 M'",
-              "Penyempitan lebar akses dari lebar jalan standar 3 - 5 M'",
-              "Penyempitan lebar akses dari lebar jalan standar > 5 M'",
-              "Penyempitan lebar akses dari lebar jalan standar > 5 M' (HD465 = 20 M', HD785 = 24 M', HD1500 = 27 M', 730E = 30 M'), elevasi akses memiliki tinggi yang sama dengan elevasi disposal"
-            ]
-          ],
-          [
-            "Permukaan Area Dumping (Surface)",
-            [
-              "Corrugation / Undulation 0 Cm - 7,5 Cm, tidak ada potensi genangan air",
-              "Corrugation / Undulation 7,5 Cm - 15 Cm, tidak ada potensi genangan air",
-              "Corrugation / Undulation 7,5 cm - 15 Cm, ada potensi genangan air",
-              "Corrugation / Undulation > 15 Cm, tidak ada potensi genangan air",
-              "Corrugation / Undulation > 15 Cm, dan ada potensi genangan air"
-            ]
-          ],
-          [
-            "Jumlah Fleet Dumping",
-            [
-              "Max. 4 fleet dalam satu dumping point dan tidak crowded di area disposal",
-              "Ada 5 fleet dalam satu dumping point meski tidak crowded di area disposal",
-              "Ada 5 fleet dalam satu dumping point dan terjadi crowded di area disposal",
-              "Ada 6 fleet dalam satu dumping point mesti tidak terjadi crowded di area disposal",
-              "Lebih dari 6 fleet dalam satu dumping point dan crowded di area disposal"
-            ]
-          ],
-          [
-            "Safety Berm",
-            [
-              "Dimensi safety berm sesuai standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi >25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi < 25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²",
-              "Dimensi safety berm, deviasi ≤ 50 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
-              "Dimensi safety berm, deviasi ≥ 50 cm dari standar: OTH 777/HD785 Tebal Bawah = 2 m², Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²"
-            ]
-          ],
-          [
-            "Penerangan",
-            [
-              "Cahaya terang, pencahayaan ≥ 20 lux menggunakan Tower Lamp/Mega Tower/Mega Lamp",
-              "Cahaya kurang terang, 15 lux ≤ pencahayaan < 20 lux",
-              "Cahaya kurang terang, 10 lux ≤ pencahayaan < 15 lux",
-              "Cahaya kurang terang, pencahayaan < 10 lux",
-              "Tidak ada pencahayaan"
-            ]
-          ]
+          ["Tinggi Bench", [
+            "Deviasi tinggi bench aktual dengan tinggi bench desain (0 M' ≤ deviasi ≤ 1 M')",
+            "Deviasi tinggi bench aktual dengan tinggi bench desain (1 M' < deviasi ≤ 2 M')",
+            "Deviasi tinggi bench aktual dengan tinggi bench desain (2 M' < deviasi ≤ 3 M')",
+            "Deviasi tinggi bench aktual dengan tinggi bench desain (3 M' < deviasi ≤ 4 M')",
+            "Deviasi tinggi bench aktual dengan tinggi bench desain (deviasi > 4 M')"
+          ]],
+          ["Drainage", [
+            "Tidak ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
+            "Tidak ada potensi genangan, akses dumping point selevel dengan elevasi permukaan disposal",
+            "Ada potensi genangan, akses dumping point 0,5 meter lebih tinggi dari elevasi permukaan disposal",
+            "Ada potensi genangan, akses dumping point selevel dengan level permukaan disposal",
+            "Ada potensi genangan, akses dumping point lebih rendah dengan level permukaan disposal"
+          ]],
+          ["Lebar Jalan Disposal", [
+            "Lebar akses ≥ lebar jalan standar unit yang lewat (HD465, OHT 773, OHT 775 21 M', HD785, OHT 777 = 24 M'), elevasi akses 0,5 M' lebih tinggi dari elevasi disposal",
+            "Penyempitan lebar akses dari lebar jalan standar 0 - 3 M'",
+            "Penyempitan lebar akses dari lebar jalan standar 3 - 5 M'",
+            "Penyempitan lebar akses dari lebar jalan standar > 5 M'",
+            "Penyempitan lebar akses dari lebar jalan standar > 5 M' (HD465 = 20 M', HD785 = 24 M', HD1500 = 27 M', 730E = 30 M'), elevasi akses memiliki tinggi yang sama dengan elevasi disposal"
+          ]],
+          ["Permukaan Area Dumping (Surface)", [
+            "Corrugation / Undulation 0 Cm - 7,5 Cm, tidak ada potensi genangan air",
+            "Corrugation / Undulation 7,5 Cm - 15 Cm, tidak ada potensi genangan air",
+            "Corrugation / Undulation 7,5 cm - 15 Cm, ada potensi genangan air",
+            "Corrugation / Undulation > 15 Cm, tidak ada potensi genangan air",
+            "Corrugation / Undulation > 15 Cm, dan ada potensi genangan air"
+          ]],
+          ["Jumlah Fleet Dumping", [
+            "Max. 4 fleet dalam satu dumping point dan tidak crowded di area disposal",
+            "Ada 5 fleet dalam satu dumping point meski tidak crowded di area disposal",
+            "Ada 5 fleet dalam satu dumping point dan terjadi crowded di area disposal",
+            "Ada 6 fleet dalam satu dumping point mesti tidak terjadi crowded di area disposal",
+            "Lebih dari 6 fleet dalam satu dumping point dan crowded di area disposal"
+          ]],
+          ["Safety Berm", [
+            "Dimensi safety berm sesuai standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
+            "Dimensi safety berm, deviasi >25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m'",
+            "Dimensi safety berm, deviasi < 25 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²",
+            "Dimensi safety berm, deviasi ≤ 50 cm dari standar: OHT 777/HD785 Tebal Bawah = 2 m', Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²",
+            "Dimensi safety berm, deviasi ≥ 50 cm dari standar: OTH 777/HD785 Tebal Bawah = 2 m², Tebal Atas = 1 m dan Tinggi = 1 m²; OHT 775/OHT 773/HD 465 Tebal bawah = 2m' dan Tinggi = 0,7 m²"
+          ]],
+          ["Penerangan", [
+            "Cahaya terang, pencahayaan ≥ 20 lux menggunakan Tower Lamp/Mega Tower/Mega Lamp",
+            "Cahaya kurang terang, 15 lux ≤ pencahayaan < 20 lux",
+            "Cahaya kurang terang, 10 lux ≤ pencahayaan < 15 lux",
+            "Cahaya kurang terang, pencahayaan < 10 lux",
+            "Tidak ada pencahayaan"
+          ]]
         ]
       },
       urci: {
@@ -1312,93 +1242,66 @@
         categoryName: "Road Condition Index (URCI)",
         isUrci: true,
         items: [
-          [
-            "Kondisi Permukaan Jalan",
-            [
-              "No Distress/no defect",
-              "80% smooth corrugation atau rough surface",
-              "70% smooth corrugation atau rough surface",
-              "60% smooth corrugation atau rough surface",
-              "Pothole, undulasi, corrugation besar, material lepas"
-            ]
-          ],
-          [
-            "Super elevasi",
-            [
-              "Terbentuk super elevasi dgn arah kemiringan kedalam sumbu tikungan",
-              "80% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
-              "70% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
-              "60% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
-              "Tidak terbentuk kemiringan atau arah kemiringan keluar sumbu tikungan"
-            ]
-          ],
-          [
-            "Bundwall / Safety Berm",
-            [
-              "Terbentuk / standar (≥ 3/4 diameter ban terbesar)",
-              "80% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
-              "70% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
-              "60% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
-              "Tidak terbentuk"
-            ]
-          ],
-          [
-            "Rambu",
-            [
-              "Lengkap Tersedia",
-              "80% sepanjang jalan Tidak Lengkap",
-              "70% sepanjang jalan Tidak Lengkap",
-              "60% sepanjang jalan Tidak Lengkap",
-              "Tidak Ada"
-            ]
-          ],
-          [
-            "Crossfall",
-            [
-              "Terbentuk kemiringan dgn arah kemiringan sesuai desain",
-              "80% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
-              "70% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
-              "60% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
-              "Tidak ada kemiringan atau arah kemiringan tidak sesuai desain"
-            ]
-          ],
-          [
-            "Sodetan Parit",
-            [
-              "Sodetan terbuka sepanjang parit, jarak antar sodetan = 25 m",
-              "80% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
-              "70% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
-              "60% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
-              "Sodetan tertutup sebagian besar sepanjang parit, jarak antar sodetan >40 m"
-            ]
-          ],
-          [
-            "Persimpangan",
-            [
-              "Sepanjang 1000m terdapat maks <= 1 persimpangan, Sudut persimpangan 70° - 90°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat 2 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat 3 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat 4 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
-              "Sepanjang 1000m terdapat >=5 persimpangan, Sudut persimpangan < 60°, terdapat blind spot (tinggi tanggul >1m sepanjang 10-25m)"
-            ]
-          ],
-          [
-            "Grade Jalan",
-            [
-              "Grade <= 7%",
-              "80% panjang jalan Grade 7% - 8 %",
-              "70% panjang jalan Grade 7% - 8 %",
-              "60% panjang jalan Grade 7% - 8 %",
-              "Grade > 8 %"
-            ]
-          ]
+          ["Kondisi Permukaan Jalan", [
+            "No Distress/no defect",
+            "80% smooth corrugation atau rough surface",
+            "70% smooth corrugation atau rough surface",
+            "60% smooth corrugation atau rough surface",
+            "Pothole, undulasi, corrugation besar, material lepas"
+          ]],
+          ["Super elevasi", [
+            "Terbentuk super elevasi dgn arah kemiringan kedalam sumbu tikungan",
+            "80% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+            "70% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+            "60% sepanjang jalan tikungan Terbentuk kemiringan tapi tidak konsisten",
+            "Tidak terbentuk kemiringan atau arah kemiringan keluar sumbu tikungan"
+          ]],
+          ["Bundwall / Safety Berm", [
+            "Terbentuk / standar (≥ 3/4 diameter ban terbesar)",
+            "80% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+            "70% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+            "60% tanggul jalan Tidak standard (< 3/4 diameter ban terbesar)",
+            "Tidak terbentuk"
+          ]],
+          ["Rambu", [
+            "Lengkap Tersedia",
+            "80% sepanjang jalan Tidak Lengkap",
+            "70% sepanjang jalan Tidak Lengkap",
+            "60% sepanjang jalan Tidak Lengkap",
+            "Tidak Ada"
+          ]],
+          ["Crossfall", [
+            "Terbentuk kemiringan dgn arah kemiringan sesuai desain",
+            "80% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+            "70% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+            "60% sepanjang jalan Terbentuk kemiringan tapi tidak konsisten",
+            "Tidak ada kemiringan atau arah kemiringan tidak sesuai desain"
+          ]],
+          ["Sodetan Parit", [
+            "Sodetan terbuka sepanjang parit, jarak antar sodetan = 25 m",
+            "80% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+            "70% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+            "60% sepanjang jalan Sodetan tertutup sebagian kecil sepanjang parit, jarak antar sodetan 25-40 m",
+            "Sodetan tertutup sebagian besar sepanjang parit, jarak antar sodetan >40 m"
+          ]],
+          ["Persimpangan", [
+            "Sepanjang 1000m terdapat maks <= 1 persimpangan, Sudut persimpangan 70° - 90°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+            "Sepanjang 1000m terdapat 2 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+            "Sepanjang 1000m terdapat 3 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+            "Sepanjang 1000m terdapat 4 persimpangan, Sudut persimpangan >= 60° - < 70°, tidak ada blind spot (tinggi tanggul 1m sepanjang 10-25m)",
+            "Sepanjang 1000m terdapat >=5 persimpangan, Sudut persimpangan < 60°, terdapat blind spot (tinggi tanggul >1m sepanjang 10-25m)"
+          ]],
+          ["Grade Jalan", [
+            "Grade <= 7%",
+            "80% panjang jalan Grade 7% - 8 %",
+            "70% panjang jalan Grade 7% - 8 %",
+            "60% panjang jalan Grade 7% - 8 %",
+            "Grade > 8 %"
+          ]]
         ]
       }
     };
 
-    // =========================================================================
-    // STATE & STORAGE (REAL DATA DARI SPREADSHEET + INDEXEDDB OFFLINE QUEUE)
-    // =========================================================================
     function readState(key, fallback) {
       try {
         const raw = localStorage.getItem(STORAGE_PREFIX + key);
@@ -1465,9 +1368,6 @@
       showToast._timer = setTimeout(() => el.classList.add("hidden"), 3400);
     }
 
-    // =========================================================================
-    // MODAL OVERLAY STATUS LOADING & PENGIRIMAN
-    // =========================================================================
     function showLoadingModal(title, subtitle, progressPct = 45) {
       const modal = document.getElementById("globalLoadingModal");
       if (!modal) return;
@@ -1543,9 +1443,6 @@
       }
     }
 
-    // =========================================================================
-    // INDEXEDDB OFFLINE QUEUE (MENYIMPAN SANDI FATIGUE & INSPEKSI BESERTA FOTO/TTD)
-    // =========================================================================
     function initIndexedDb() {
       return new Promise(resolve => {
         if (!("indexedDB" in window)) {
@@ -1649,9 +1546,6 @@
       if (box) box.classList.toggle("hidden", items.length === 0);
     }
 
-    // =========================================================================
-    // SINKRONISASI DATA ASLI DARI GOOGLE APPS SCRIPT
-    // =========================================================================
     async function syncAllFromServer(manualTrigger = false, targetMonthOverride = null) {
       if (!isAppOnline()) {
         const badge = document.getElementById("serverSyncBadge");
@@ -1772,9 +1666,6 @@
       }
     }
 
-    // =========================================================================
-    // 1. LOGIN BY SN WITHOUT PASSWORD (MENDUKUNG LEAD, SH & MASTER)
-    // =========================================================================
     function getCombinedDirectory() {
       const map = new Map();
 
@@ -1979,9 +1870,6 @@
       if (card) card.classList.add("hidden");
     }
 
-    // =========================================================================
-    // 2. TAB & DROPDOWN NAVIGATION
-    // =========================================================================
     function switchMainTab(tab) {
       if (!activeUser) return;
       if (tab === "lead_portal" && !canAccessLeadPortal()) tab = "input";
@@ -2059,9 +1947,6 @@
       switchMainTab("dash");
     }
 
-    // =========================================================================
-    // 3. SANDI FATIGUE CALL FORM & DASHBOARD
-    // =========================================================================
     function populateFatigueDatalists() {
       const dlPengawas = document.getElementById("listPengawas");
       const dlOperator = document.getElementById("listOperator");
@@ -2403,9 +2288,6 @@
       document.getElementById("sfStatPersen").textContent = `${persen}%`;
     }
 
-    // =========================================================================
-    // 4. KAMERA CEPAT BUKTI LAPANGAN
-    // =========================================================================
     function openQuickCameraCapture(titleText, onCaptureDataUrl) {
       quickCameraCallback = onCaptureDataUrl;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
@@ -2515,9 +2397,6 @@
       });
     }
 
-    // =========================================================================
-    // 5. FORM INSPEKSI (FCI FRONT/EXCAVATOR, DCI, & URCI TAMPILAN SERAGAM)
-    // =========================================================================
     function renderUniformParameterCards(items) {
       return `
         <div class="mt-4 space-y-3">
@@ -3213,9 +3092,6 @@
       writeState("insp_roster_list", inspRosterList);
     }
 
-    // =========================================================================
-    // 6. DASHBOARD INSPEKSI + FILTER LENGKAP HASIL INSPEKSI
-    // =========================================================================
     function resolveSectionHeadLabel(snSh) {
       const clean = normalizeSn(snSh);
       if (!clean) return "-";
@@ -3309,22 +3185,19 @@
         rosterTbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada data roster inspeksi Lead untuk ${escapeHtml(fDate)} (${escapeHtml(fShift)}).</td></tr>`;
       } else {
         rRows.forEach((row, idx) => {
-          const isDone = Boolean(row.done);
-          if (isDone) sudah++;
-
-          const inputBadge = isDone
-            ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
-            : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
-
           const matchingRec = inspectionList.find(rec =>
             normalizeSn(rec.sn) === normalizeSn(row.sn) &&
             normalizeDateYMD(rec.tanggal) === normalizeDateYMD(row.tgl) &&
             (normalizeShiftCode(rec.shift) || String(rec.shift || "").toUpperCase()) === fShift &&
             (fCat === "ALL" || rec.templateKey === fCat)
-          ) || inspectionList.find(rec =>
-            normalizeSn(rec.sn) === normalizeSn(row.sn) &&
-            (fCat === "ALL" || rec.templateKey === fCat)
           );
+
+          const isDone = Boolean(matchingRec || row.done);
+          if (isDone) sudah++;
+
+          const inputBadge = isDone
+            ? `<span class="bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 px-2.5 py-1 rounded-lg font-bold">SUDAH</span>`
+            : `<span class="bg-rose-500/20 border border-rose-500/50 text-rose-400 px-2.5 py-1 rounded-lg font-bold">BELUM</span>`;
 
           const shApprovalCol = matchingRec
             ? resolveSectionHeadLabel(matchingRec.snSh)
@@ -3332,7 +3205,7 @@
 
           const approveStatusCol = matchingRec
             ? renderShApprovalBadge(matchingRec.status)
-            : renderShApprovalBadge("Pending SH");
+            : `<span class="text-slate-500 font-bold">-</span>`;
 
           rosterTbody.innerHTML += `
             <tr class="border-b border-slate-800 hover:bg-slate-800/40 transition">
@@ -3447,9 +3320,6 @@
       }
     }
 
-    // =========================================================================
-    // 7. EXPORT PDF LEMBAR INSPEKSI
-    // =========================================================================
     function exportInspectionToPdf(rec) {
       const shLabel = resolveSectionHeadLabel(rec.snSh);
       const locText = (rec.templateKey === "urci" && rec.namaJalan)
@@ -3616,9 +3486,6 @@
       printWin.document.close();
     }
 
-    // =========================================================================
-    // 8. DETAIL VIEW, VALIDASI SH SESUAI + TTD SH SAAT APPROVAL + EXPORT PDF
-    // =========================================================================
     function renderInspectionDetailView(container, rec, onBack) {
       const targetShSn = normalizeSn(rec.snSh);
       const activeSn = activeUser ? normalizeSn(activeUser.sn) : "";
@@ -3953,9 +3820,6 @@
       });
     }
 
-    // =========================================================================
-    // 9. LEAD OF MINE PORTAL & SECTION HEAD PORTAL (MENDUKUNG ROLE MASTER)
-    // =========================================================================
     function setLeadReportFilter(mode) {
       leadReportFilter = mode;
       const onCls = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow cursor-pointer transition";
@@ -4195,9 +4059,6 @@
       });
     }
 
-    // =========================================================================
-    // 10. SINKRONISASI ANTREAN OFFLINE OTOMATIS (SANDI FATIGUE & INSPEKSI)
-    // =========================================================================
     async function syncOfflineQueue() {
       if (isSyncingQueue) return;
       const items = await idbGetAllQueue();
@@ -4275,9 +4136,7 @@
               sent++;
             }
           }
-        } catch (_) {
-          // Biarkan tetap di antrean bila gagal di tengah jalan
-        }
+        } catch (_) {}
       }
 
       isSyncingQueue = false;
@@ -4292,9 +4151,6 @@
       }
     }
 
-    // =========================================================================
-    // 11. BOOTSTRAP SAAT HALAMAN DIMUAT
-    // =========================================================================
     window.addEventListener("DOMContentLoaded", async () => {
       syncNetworkBadges();
       populateLoginDatalist();
