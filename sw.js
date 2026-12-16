@@ -1,4 +1,4 @@
-const CACHE_NAME = "sandi-fatigue-inspeksi-v24";
+const CACHE_NAME = "sandi-fatigue-inspeksi-v25";
 const ASSETS = [
   "./",
   "./index.html",
