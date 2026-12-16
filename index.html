@@ -426,7 +426,7 @@
             class="w-full bg-slate-900 border border-amber-500/50 rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 cursor-pointer"
           >
             <option value="sandi_fatigue">🎙️ Form Input Sandi Fatigue Call (Pengawas / LEAD / SH / MASTER)</option>
-            <option value="inspeksi">🛠️ Form Inspeksi Lapangan — FCI / DCI / URCI (LEAD / SH / MASTER)</option>
+            <option value="inspeksi">🛠️ Form Inspeksi Lapangan — FCI / FCI COAL / DCI / URCI (LEAD / SH / MASTER)</option>
           </select>
         </div>
 
@@ -620,7 +620,7 @@
             class="w-full bg-slate-900 border border-amber-500/50 rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 cursor-pointer"
           >
             <option value="sandi_fatigue">📊 Dashboard Kepatuhan Sandi Fatigue Call</option>
-            <option value="inspeksi">🛠️ Dashboard Inspeksi &amp; Hasil Inspeksi (FCI / DCI / URCI)</option>
+            <option value="inspeksi">🛠️ Dashboard Inspeksi &amp; Hasil Inspeksi (FCI / FCI COAL / DCI / URCI)</option>
           </select>
         </div>
 
@@ -718,6 +718,7 @@
                 >
                   <option value="ALL">Semua Kategori</option>
                   <option value="front">Front Loading (FCI)</option>
+                  <option value="fci_coal">Front Loading Coal (FCI COAL)</option>
                   <option value="disposal">Disposal (DCI)</option>
                   <option value="urci">Road Index (URCI)</option>
                 </select>
@@ -781,7 +782,7 @@
           <div class="bg-slate-800/60 border border-slate-700/80 p-4 rounded-2xl shadow-xl space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-2.5">
               <div>
-                <h3 class="text-sm font-black text-white">📋 Hasil Inspeksi (FCI / DCI / URCI)</h3>
+                <h3 class="text-sm font-black text-white">📋 Hasil Inspeksi (FCI / FCI COAL / DCI / URCI)</h3>
                 <p class="text-[11px] text-slate-400">
                   Filter berdasarkan Tanggal, Shift, Kategori, dan SH (Approve), atau klik baris untuk melihat skor, foto, TTD, dan PDF
                 </p>
@@ -830,6 +831,7 @@
                 >
                   <option value="ALL">Semua Kategori</option>
                   <option value="front">Front Loading (FCI)</option>
+                  <option value="fci_coal">Front Loading Coal (FCI COAL)</option>
                   <option value="disposal">Disposal (DCI)</option>
                   <option value="urci">Road Index (URCI)</option>
                 </select>
@@ -957,7 +959,7 @@
               Portal Section Head — Laporan Sandi Fatigue &amp; Approval Inspeksi
             </h2>
             <p class="text-xs text-slate-400">
-              Tinjauan laporan input Sandi Fatigue dan persetujuan + TTD digital laporan inspeksi (FCI / DCI / URCI)
+              Tinjauan laporan input Sandi Fatigue dan persetujuan + TTD digital laporan inspeksi (FCI / FCI COAL / DCI / URCI)
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -1178,6 +1180,54 @@
             "Cukup 1 hari, digging time >11 dtk, tanpa patok dan digging limit",
             "Tidak cukup 1 hari, digging time ≤11 dtk",
             "Tidak cukup 1 hari, digging time >11 dtk"
+          ]]
+        ]
+      },
+      fci_coal: {
+        title: "Front Loading Coal (FCI COAL)",
+        categoryName: "Front Loading Coal (FCI COAL)",
+        items: [
+          ["Kondisi Floor & Seam Batubara", [
+            "Seam batubara bersih tanpa pengotor/parting, floor rata & keras, tidak ada coal loss",
+            "Floor relatif rata, pengotor minimal (<5%), tidak mengganggu loading coal",
+            "Ada sedikit undulasi atau sisa coal/parting tipis, masih aman untuk loading",
+            "Floor bergelombang/berlumpur ringan atau ada coal loss yang perlu dirapikan",
+            "Floor rusak/berlumpur berat, banyak pengotor/dilusi atau risiko coal loss tinggi"
+          ]],
+          ["Ketinggian & Geometri Bench", [
+            "Tinggi bench & sudut slope sesuai desain/SOP, dinding aman dan stabil",
+            "Deviasi tinggi bench kecil, geometri relatif sesuai SOP, kondisi dinding aman",
+            "Deviasi tinggi bench sedang, masih dalam batas aman operasi dengan pemantauan",
+            "Tinggi bench melebihi/kurang dari standar cukup jauh, potensi overhang/undercut",
+            "Tinggi bench tidak standar/berbahaya, overhang atau ketidakstabilan lereng"
+          ]],
+          ["Lebar Area Manuver", [
+            "Lebar manuver unit loading & hauler luas, radius putar nyaman tanpa antrean",
+            "Lebar manuver sesuai standar operasi, manuver aman dan lancar",
+            "Lebar manuver cukup, perlu kehati-hatian saat spotting/putar balik",
+            "Lebar manuver menyempit, waktu spotting bertambah & rawan gesekan",
+            "Area manuver sangat sempit/terbatas, berisiko tinggi insiden spotting/tabrakan"
+          ]],
+          ["Drainase Front", [
+            "Saluran air/sump berfungsi baik, area front kering & bebas genangan",
+            "Drainase aktif, hanya kelembapan ringan tanpa genangan yang menghambat",
+            "Potensi genangan kecil di titik tertentu, aliran air masih terkendali",
+            "Genangan air mulai terbentuk di area front, perlu perbaikan parit/pompa",
+            "Genangan air luas/banjir lokal, menghambat operasi & merusak floor batubara"
+          ]],
+          ["Jumlah Hauler (Fleet)", [
+            "Jumlah fleet hauler seimbang (match) dengan kapasitas loading, zero waiting time",
+            "Komposisi fleet baik, antrean minimal & siklus loading lancar",
+            "Kadang terjadi sedikit tunggu unit/idle singkat, masih produktif",
+            "Ketidakseimbangan fleet (terlalu banyak antre atau loader sering menunggu)",
+            "Fleet tidak sesuai/kurang/menumpuk parah sehingga produktivitas terganggu berat"
+          ]],
+          ["Kondisi Jalan Akses ke Front", [
+            "Permukaan jalan akses rata, bebas lubang/debu berlebih, grade & lebar standar",
+            "Jalan akses baik, undulasi ringan & debu terkendali",
+            "Ada bagian bergelombang/berdebu sedang, tetap dapat dilalui dengan aman",
+            "Banyak lubang/corrugation atau debu tebal, memperlambat siklus hauler",
+            "Jalan akses rusak berat/licin/berlubang dalam, berisiko unit amblas atau slip"
           ]]
         ]
       },
@@ -2469,6 +2519,7 @@
             <label for="inspCategorySelect" class="insp-label">Kategori Inspeksi</label>
             <select id="inspCategorySelect" class="insp-control font-bold text-amber-300">
               <option value="front" ${selectedInspTemplate === "front" ? "selected" : ""}>Front Loading (FCI)</option>
+              <option value="fci_coal" ${selectedInspTemplate === "fci_coal" ? "selected" : ""}>Front Loading Coal (FCI COAL)</option>
               <option value="disposal" ${selectedInspTemplate === "disposal" ? "selected" : ""}>Disposal (DCI)</option>
               <option value="urci" ${selectedInspTemplate === "urci" ? "selected" : ""}>Road Index (URCI)</option>
             </select>
@@ -2723,7 +2774,7 @@
               </select>
             </div>
             <div>
-              <label for="fciExcavator" class="insp-label">Front / Excavator*</label>
+              <label for="fciExcavator" class="insp-label">${selectedInspTemplate === "fci_coal" ? "Front / Coal Seam / Excavator*" : "Front / Excavator*"}</label>
               <select id="fciExcavator" class="insp-control">
                 <option value="">-- Pilih Front / Excavator --</option>
                 ${excavatorOptions.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("")}
@@ -2758,7 +2809,7 @@
             </div>
             <div class="sm:col-span-2">
               <label for="inspNotes" class="insp-label">Catatan Temuan*</label>
-              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi lapangan..." class="insp-control"></textarea>
+              <textarea id="inspNotes" rows="2" placeholder="Tuliskan catatan kondisi ${selectedInspTemplate === "fci_coal" ? "front coal & akses hauling" : "lapangan"}..." class="insp-control"></textarea>
             </div>
           </div>
 
