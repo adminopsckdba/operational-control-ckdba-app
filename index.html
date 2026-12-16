@@ -260,7 +260,7 @@
               id="loginSnInput"
               list="loginSnDatalist"
               autocomplete="off"
-              placeholder="Ketik atau pilih SN (contoh: 18371, 41220, MASTER, atau SN Lead)..."
+              placeholder="Ketik atau pilih SN (contoh: 18371, 41220, atau SN Lead)..."
               oninput="updateLoginPreview()"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
               required
@@ -425,8 +425,8 @@
             onchange="switchInputModule()"
             class="w-full bg-slate-900 border border-amber-500/50 rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 cursor-pointer"
           >
-            <option value="sandi_fatigue">🎙️ Form Input Sandi Fatigue Call (Pengawas / LEAD / SH / MASTER)</option>
-            <option value="inspeksi">🛠️ Form Inspeksi Lapangan — FCI / FCI COAL / DCI / URCI (LEAD / SH / MASTER)</option>
+            <option value="sandi_fatigue">🎙️ Form Input Sandi Fatigue Call (Pengawas / LEAD / SH)</option>
+            <option value="inspeksi">🛠️ Form Inspeksi Lapangan — FCI / FCI COAL / DCI / URCI (LEAD / SH)</option>
           </select>
         </div>
 
@@ -436,7 +436,7 @@
         >
           <p class="text-sm font-black text-rose-300">🚫 Akses Form Dibatasi</p>
           <p class="text-xs text-rose-100/90 leading-relaxed">
-            Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN <b>Lead of Mine (LEAD)</b>, <b>Section Head (SH)</b>, atau <b>MASTER</b>.
+            Silakan klik <b>Ganti SN</b> di pojok kanan atas untuk masuk menggunakan SN <b>Lead of Mine (LEAD)</b> atau <b>Section Head (SH)</b>.
           </p>
         </div>
 
@@ -470,7 +470,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/50">
             <div>
               <label for="snPengawas" class="block text-[11px] font-bold text-slate-300 uppercase mb-1">
-                SN PENGAWAS (LEAD / SH / MASTER)
+                SN PENGAWAS (LEAD / SH)
               </label>
               <input
                 type="text"
@@ -1034,7 +1034,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/70 pb-3">
             <div>
               <h3 class="text-sm font-black text-amber-300">2. Approval &amp; Hasil Inspeksi</h3>
-              <p class="text-[11px] text-slate-400">Hanya Section Head tujuan (atau akun MASTER) yang dapat membubuhkan TTD &amp; Approve/Reject</p>
+              <p class="text-[11px] text-slate-400">Hanya Section Head tujuan yang dapat membubuhkan TTD &amp; Approve/Reject</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <button
@@ -1743,10 +1743,21 @@
       return Array.from(map.values());
     }
 
+    function isMasterAccount(personOrSn) {
+      if (!personOrSn) return false;
+      if (typeof personOrSn === "object") {
+        return normalizeSn(personOrSn.role) === "MASTER" || normalizeSn(personOrSn.sn) === "MASTER";
+      }
+      const clean = normalizeSn(personOrSn);
+      if (clean === "MASTER") return true;
+      const found = getCombinedDirectory().find(p => p.sn === clean);
+      return Boolean(found && normalizeSn(found.role) === "MASTER");
+    }
+
     function populateLoginDatalist() {
       const dl = document.getElementById("loginSnDatalist");
       if (!dl) return;
-      const dir = getCombinedDirectory().filter(p => p.role !== "OPERATOR");
+      const dir = getCombinedDirectory().filter(p => p.role !== "OPERATOR" && !isMasterAccount(p));
       dl.innerHTML = dir.map(p =>
         `<option value="${escapeHtml(p.sn)}">${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
       ).join("");
@@ -1902,7 +1913,7 @@
       syncAllFromServer(false);
 
       if (isOperatorRole()) {
-        showToast("⚠️ Akses terbatas: silakan masuk dengan SN Pengawas / LEAD / SH / MASTER");
+        showToast("⚠️ Akses terbatas: silakan masuk dengan SN Pengawas / LEAD / SH");
       } else {
         showToast(`Masuk sebagai ${activeUser.nama} (${activeUser.role})`);
       }
@@ -2002,8 +2013,8 @@
       const dlOperator = document.getElementById("listOperator");
 
       const dir = getCombinedDirectory();
-      const pengawasOnly = dir.filter(p => p.role !== "OPERATOR");
-      const operatorOnly = masterKaryawan.length ? masterKaryawan : dir;
+      const pengawasOnly = dir.filter(p => p.role !== "OPERATOR" && !isMasterAccount(p));
+      const operatorOnly = (masterKaryawan.length ? masterKaryawan : dir).filter(op => !isMasterAccount(op));
 
       if (dlPengawas) {
         dlPengawas.innerHTML = pengawasOnly.map(p =>
@@ -2480,10 +2491,15 @@
       const isDci = Boolean(tpl.isDci);
 
       const dir = getCombinedDirectory();
-      const leadAndShOptions = dir.filter(p => p.role !== "OPERATOR");
-      const shCandidates = (inspMaster.sh && inspMaster.sh.length)
+      const leadAndShOptions = dir.filter(p => p.role !== "OPERATOR" && !isMasterAccount(p));
+      const urciSelectablePersonnel = (isMasterRole() && !leadAndShOptions.some(p => p.sn === activeUser.sn))
+        ? [{ sn: activeUser.sn, nama: activeUser.nama, role: activeUser.role }, ...leadAndShOptions]
+        : leadAndShOptions;
+
+      const rawShList = (inspMaster.sh && inspMaster.sh.length)
         ? inspMaster.sh
         : FALLBACK_MASTER.sh;
+      const shCandidates = rawShList.filter(s => !isMasterAccount(s.id));
 
       const areaOptions = (inspMaster.area && inspMaster.area.length)
         ? inspMaster.area
@@ -2649,8 +2665,8 @@
             <div>
               <label for="urciSnSelect" class="insp-label">SN*</label>
               <select id="urciSnSelect" class="insp-control">
-                ${leadAndShOptions.map(p =>
-                  `<option value="${escapeHtml(p.sn)}" ${p.sn === activeUser.sn ? "selected" : ""}>${escapeHtml(p.sn)} - ${escapeHtml(p.nama)} (${escapeHtml(p.role)})</option>`
+                ${urciSelectablePersonnel.map(p =>
+                  `<option value="${escapeHtml(p.sn)}" ${p.sn === activeUser.sn ? "selected" : ""}>${escapeHtml(p.sn)} - ${escapeHtml(p.nama)}${isMasterAccount(p) ? "" : ` (${escapeHtml(p.role)})`}</option>`
                 ).join("")}
               </select>
             </div>
@@ -3170,11 +3186,11 @@
       const shMap = new Map();
       (inspMaster.sh || []).forEach(s => {
         const sn = normalizeSn(s.id);
-        if (sn) shMap.set(sn, `${s.nama} (${sn})`);
+        if (sn && !isMasterAccount(sn)) shMap.set(sn, `${s.nama} (${sn})`);
       });
       inspectionList.forEach(rec => {
         const sn = normalizeSn(rec.snSh);
-        if (sn && !shMap.has(sn)) {
+        if (sn && !isMasterAccount(sn) && !shMap.has(sn)) {
           shMap.set(sn, resolveSectionHeadLabel(sn));
         }
       });
@@ -3666,7 +3682,7 @@
 
           ${isWrongSh ? `
             <div class="bg-amber-950/40 border border-amber-600/50 rounded-xl p-3.5 text-xs text-amber-200">
-              🔒 Laporan ini ditujukan khusus untuk <b>${escapeHtml(shLabel)}</b>. Hanya Section Head tersebut (atau akun MASTER) yang dapat melakukan Approve / Reject.
+              🔒 Laporan ini ditujukan khusus untuk <b>${escapeHtml(shLabel)}</b>. Hanya Section Head tersebut yang dapat melakukan Approve / Reject.
             </div>
           ` : ""}
 
@@ -3889,9 +3905,7 @@
 
       const heading = document.getElementById("leadPortalHeading");
       if (heading) {
-        heading.textContent = isMasterRole()
-          ? "Semua Laporan Inspeksi (Akses Master Admin) & Status Approval SH"
-          : "Laporan Inspeksi Lead of Mine & Status Approval SH";
+        heading.textContent = "Laporan Inspeksi Lead of Mine & Status Approval SH";
       }
 
       const mine = isMasterRole()
